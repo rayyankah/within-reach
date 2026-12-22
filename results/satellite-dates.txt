@@ -1,0 +1,6 @@
+tam-nong clear days 20 picked [('2025-11-30', np.float64(2.1)), ('2026-01-09', np.float64(7.6)), ('2026-02-03', np.float64(1.8)), ('2026-03-25', np.float64(6.2))]
+tam-nong 2025-11-30 clear share 1.0 water share 0.383 65 s
+tam-nong 2026-01-09 clear share 1.0 water share 0.065 130 s
+tam-nong 2026-02-03 clear share 1.0 water share 0.055 188 s
+tam-nong 2026-03-25 clear share 0.99 water share 0.055 284 s
+tam-nong (2152, 3765) seen on fewer than 2 dates 0.0 water by dates [3329981, 449845, 399739, 333609]

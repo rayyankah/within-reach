@@ -1,13 +1,13 @@
 // What a viewer sees in the demo: the 12 made-up reports, and what one single report does.
-// Run: node scripts/demo-numbers.ts
+// Run: node scripts/demo-numbers.ts [place]
 import fs from 'node:fs'
 import { applyReports, type Report } from '../src/reports.ts'
-import { buildProblem, DEFAULTS, solve } from '../src/solver.ts'
-const read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${f}.json`, 'utf8')), d = read('sherpur')
+import { areaLimit, buildProblem, DEFAULTS, solve } from '../src/solver.ts'
+const place = process.argv[2] ?? 'sherpur', read = (f: string) => JSON.parse(fs.readFileSync(`public/data/${place}/${f}.json`, 'utf8')), d = read('area')
 const cells = d.cells.map((c: number[]) => ({ x: c[0], y: c[1], near: c[2], other: c[3] }))
 const centres = d.centres.map((c: any) => ({ id: c.id, x: c.x, y: c.y, area: d.unions[c.u].name }))
 const homes = read('homes').map((h: number[]) => ({ x: (h[0] - d.origin[0]) * d.kx, y: (h[1] - d.origin[1]) * d.ky, cell: h[2], near: !!h[3], lon: h[0], lat: h[1] }))
-const opt = { ...DEFAULTS, k: 20, areaCap: 3 }, reach = DEFAULTS.maxWalk / DEFAULTS.detour
+const opt = { ...DEFAULTS, k: 20, areaCap: areaLimit(20, new Set(centres.map((c: any) => c.area)).size) }, reach = DEFAULTS.maxWalk / DEFAULTS.detour
 const total = (cs: any[]) => cs.reduce((s, c) => s + c.near, 0)
 const run = (reports: Report[]) => {
   const cs = applyReports(cells, homes, reports, d.nearMetres), p = buildProblem(cs, centres, opt), plan = solve(p)
@@ -31,4 +31,4 @@ for (let i = 0; i < tries; i++) {
   if (r.opens.length) flips.push({ lat: +h.lat.toFixed(5), lon: +h.lon.toFixed(5), ...r })
 }
 const out = { base: { besideWater: +base.plan.near.toFixed(1), childrenBeside: Math.round(base.near), opens: base.open }, twelveExamples: { around: best.c.id, reports: twelve.length, ...diff(run(twelve)) }, oneReport: { tries, changedThePlan: flips.length, where: flips } }
-fs.writeFileSync('results/demo.json', JSON.stringify(out, null, 1)); console.log(JSON.stringify(out, null, 1))
+fs.writeFileSync(`results/demo${place === 'sherpur' ? '' : '-' + place}.json`, JSON.stringify(out, null, 1)); console.log(JSON.stringify(out, null, 1))

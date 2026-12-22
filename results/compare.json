@@ -8,7 +8,7 @@
   "meanWalk": 247,
   "value": 931.5,
   "unions": 6,
-  "ms": 69
+  "ms": 45
  },
  {
   "k": 20,
@@ -18,7 +18,7 @@
   "besideWater": 94.1,
   "meanWalk": 213,
   "value": 521.9,
-  "unions": 14
+  "unions": 15
  },
  {
   "k": 20,
@@ -33,13 +33,13 @@
  {
   "k": 20,
   "waterWeight": 3,
-  "rule": "solver, max 3 per union",
+  "rule": "solver, max 3 per area",
   "places": 500,
   "besideWater": 318.8,
   "meanWalk": 224,
   "value": 851.9,
   "unions": 10,
-  "ms": 60
+  "ms": 55
  },
  {
   "k": 10,
@@ -50,7 +50,7 @@
   "meanWalk": 264,
   "value": 525.8,
   "unions": 5,
-  "ms": 38
+  "ms": 33
  },
  {
   "k": 10,
@@ -60,7 +60,7 @@
   "besideWater": 51.4,
   "meanWalk": 215,
   "value": 267.3,
-  "unions": 14
+  "unions": 15
  },
  {
   "k": 10,
@@ -81,7 +81,7 @@
   "meanWalk": 221,
   "value": 1531.4,
   "unions": 10,
-  "ms": 179
+  "ms": 235
  },
  {
   "k": 40,
@@ -91,7 +91,7 @@
   "besideWater": 161.1,
   "meanWalk": 210,
   "value": 1005.7,
-  "unions": 14
+  "unions": 15
  },
  {
   "k": 40,
@@ -112,7 +112,7 @@
   "meanWalk": 101,
   "value": 449.5,
   "unions": 9,
-  "ms": 31
+  "ms": 30
  },
  {
   "k": 20,
@@ -123,7 +123,7 @@
   "meanWalk": 238,
   "value": 654.1,
   "unions": 6,
-  "ms": 32
+  "ms": 28
  },
  {
   "k": 20,
@@ -134,6 +134,6 @@
   "meanWalk": 252,
   "value": 1488.4,
   "unions": 6,
-  "ms": 51
+  "ms": 39
  }
 ]

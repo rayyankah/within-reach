@@ -1,0 +1,18 @@
+[
+ {
+  "k": 20,
+  "maxPerUnion": null,
+  "exactValue": 486.0,
+  "provenBest": true,
+  "upperBound": 486.0,
+  "seconds": 0.4
+ },
+ {
+  "k": 20,
+  "maxPerUnion": 5,
+  "exactValue": 485.1,
+  "provenBest": true,
+  "upperBound": 485.1,
+  "seconds": 0.4
+ }
+]

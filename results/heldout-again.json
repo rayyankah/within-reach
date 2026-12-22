@@ -1,0 +1,584 @@
+{
+ "sum": {
+  "notes": 30,
+  "answered": 30,
+  "fullyRight": 26,
+  "perField": {
+   "is_report": 30,
+   "hazard": 28,
+   "distance_m": 29,
+   "fenced": 29,
+   "children_nearby": 30
+  },
+  "medianMs": 1227
+ },
+ "res": [
+  {
+   "i": 0,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 1252,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "pond",
+    "distance_m": 3.6,
+    "distance_words": "বারো ফুটের মতো",
+    "fenced": "no",
+    "children_nearby": null,
+    "place_words": "উঠানের পাশেই",
+    "heard": "আমাদের উঠানের পাশেই পুকুর, বারো ফুটের মতো দূর। বেড়া দেওয়া হয় নাই।",
+    "summary_en": "There is a pond about 3.6 meters from the yard, and it is not fenced.",
+    "ask_next": "How many small children are nearby?"
+   }
+  },
+  {
+   "i": 1,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 969,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "canal",
+    "distance_m": 40,
+    "distance_words": null,
+    "fenced": "unknown",
+    "children_nearby": 5,
+    "place_words": "বাড়ির পূর্ব দিকে",
+    "heard": "বাড়ির পূর্ব দিকে খাল আছে, ৪০ মিটার দূরে, বাচ্চা আছে পাঁচজন",
+    "summary_en": "There is a canal 40 meters east of the home, and there are five children nearby.",
+    "ask_next": "Is the canal fenced?"
+   }
+  },
+  {
+   "i": 2,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 1153,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "ditch",
+    "distance_m": 6.8,
+    "distance_words": "পনেরো হাত",
+    "fenced": "unknown",
+    "children_nearby": 3,
+    "place_words": "ঘরের পিছে",
+    "heard": "ঘরের পিছে ডোবাডা ভরা পানি, পনেরো হাত হইব। দুইডা পোলা আর একডা মাইয়া ছোট।",
+    "summary_en": "There is a water-filled ditch 6.75 metres behind the home where three small children live.",
+    "ask_next": "Is the ditch fenced?"
+   }
+  },
+  {
+   "i": 3,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 977,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "pond",
+    "distance_m": null,
+    "distance_words": "ghorer khub kache",
+    "fenced": "yes",
+    "children_nearby": null,
+    "place_words": "ghorer",
+    "heard": "pukur ta ghorer khub kache, bera ase shokto",
+    "summary_en": "There is a pond very close to the home that is securely fenced.",
+    "ask_next": "How many small children are nearby?"
+   }
+  },
+  {
+   "i": 4,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 1039,
+   "wrong": [],
+   "got": {
+    "is_report": false,
+    "hazard": null,
+    "distance_m": null,
+    "distance_words": null,
+    "fenced": "unknown",
+    "children_nearby": null,
+    "place_words": null,
+    "heard": "কেন্দ্র বন্ধ হওয়ার পর থেকে বেতন পাই না।",
+    "summary_en": "The note discusses unpaid wages since the center closed and does not mention water hazards.",
+    "ask_next": null
+   }
+  },
+  {
+   "i": 5,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 1089,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "pond",
+    "distance_m": 25,
+    "distance_words": null,
+    "fenced": "no",
+    "children_nearby": 6,
+    "place_words": "behind the school",
+    "heard": "There is an open pond 25 metres behind the school, no fence, about 6 small kids live around it.",
+    "summary_en": "There is an unfenced pond 25 metres behind the school with 6 small children living nearby.",
+    "ask_next": null
+   }
+  },
+  {
+   "i": 6,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 866,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "pond",
+    "distance_m": null,
+    "distance_words": null,
+    "fenced": "yes",
+    "children_nearby": null,
+    "place_words": "মসজিদের পাশে",
+    "heard": "মসজিদের পাশে পুকুর। চারপাশে জাল দিয়ে ঘেরা।",
+    "summary_en": "There is a pond next to the mosque that is fenced with a net.",
+    "ask_next": "How many small children are nearby?"
+   }
+  },
+  {
+   "i": 7,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 2189,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "river",
+    "distance_m": 13.5,
+    "distance_words": "ত্রিশ হাত",
+    "fenced": "unknown",
+    "children_nearby": null,
+    "place_words": "ঘর",
+    "heard": "নদী ভাঙতে ভাঙতে এখন ঘর থেকে ত্রিশ হাত দূরে।",
+    "summary_en": "The river is currently 13.5 metres away from the home due to erosion.",
+    "ask_next": "Are there any small children living in the home?"
+   }
+  },
+  {
+   "i": 8,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 1594,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "ditch",
+    "distance_m": 37.5,
+    "distance_words": "৫০ কদম",
+    "fenced": "no",
+    "children_nearby": null,
+    "place_words": "রাস্তার কাজের জন্য গর্ত",
+    "heard": "রাস্তার কাজের জন্য গর্ত করছে, বৃষ্টির পানি জমে আছে। আমার বাড়ি থেকে ৫০ কদম। ঘেরা নাই।",
+    "summary_en": "There is a water-filled ditch from road work 37.5 metres from the home that is not fenced.",
+    "ask_next": "How many small children are nearby?"
+   }
+  },
+  {
+   "i": 9,
+   "model": "gemini-3.5-flash-lite",
+   "ms": 1702,
+   "wrong": [],
+   "got": {
+    "is_report": false,
+    "hazard": null,
+    "distance_m": null,
+    "distance_words": null,
+    "fenced": "unknown",
+    "children_nearby": null,
+    "place_words": null,
+    "heard": "আজ বৃষ্টি হবে মনে হয়।",
+    "summary_en": "The note mentions that it might rain today.",
+    "ask_next": null
+   }
+  },
+  {
+   "i": 10,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 1107,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "canal",
+    "distance_m": 10,
+    "distance_words": null,
+    "fenced": "unknown",
+    "children_nearby": 2,
+    "place_words": "khal er pare amader bari",
+    "heard": "khal er pare amader bari, 10 mitar dure, 2 ta baccha",
+    "summary_en": "There is a canal 10 metres from the home where 2 small children are nearby.",
+    "ask_next": "Is the canal fenced?"
+   }
+  },
+  {
+   "i": 11,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 1214,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "pond",
+    "distance_m": 20,
+    "distance_words": null,
+    "fenced": "no",
+    "children_nearby": null,
+    "place_words": "ঘর",
+    "heard": "পুকুরের তিন দিকে বেড়া, এক দিক খোলা। ঘর থেকে ২০ মিটার।",
+    "summary_en": "There is a pond 20 meters from the home that is not fully fenced.",
+    "ask_next": "How many small children are nearby?"
+   }
+  },
+  {
+   "i": 12,
+   "model": "gemini-3.5-flash-lite",
+   "ms": 1122,
+   "wrong": [],
+   "got": {
+    "is_report": false,
+    "hazard": null,
+    "distance_m": null,
+    "distance_words": null,
+    "fenced": "unknown",
+    "children_nearby": null,
+    "place_words": null,
+    "heard": "আগে ডোবা ছিল, এখন মাটি দিয়ে ভরাট করে ফেলছে। পানি নাই।",
+    "summary_en": "There was previously a ditch, but it is now filled with soil and there is no water.",
+    "ask_next": null
+   }
+  },
+  {
+   "i": 13,
+   "model": "gemini-3.5-flash-lite",
+   "ms": 1227,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "pond",
+    "distance_m": 8,
+    "distance_words": null,
+    "fenced": "no",
+    "children_nearby": null,
+    "place_words": "পাশাপাশি",
+    "heard": "দুইটা পুকুর আছে পাশাপাশি, কাছেরটা ৮ মিটার দূরে। বেড়া নাই কোনোটায়।",
+    "summary_en": "There are two ponds side by side, with the closer one 8 metres away and neither has a fence.",
+    "ask_next": "How many small children are nearby?"
+   }
+  },
+  {
+   "i": 14,
+   "model": "gemini-3.5-flash-lite",
+   "ms": 1992,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "pond",
+    "distance_m": null,
+    "distance_words": "একেবারে দরজার সামনে",
+    "fenced": "unknown",
+    "children_nearby": 1,
+    "place_words": "a home",
+    "heard": "আমার নাতির বয়স তিন বছর, পুকুর একেবারে দরজার সামনে।",
+    "summary_en": "There is a pond right in front of the door and a three-year-old child nearby.",
+    "ask_next": "Is the pond fenced?"
+   }
+  },
+  {
+   "i": 15,
+   "model": "gemini-3.5-flash-lite",
+   "ms": 2740,
+   "wrong": [],
+   "got": {
+    "is_report": false,
+    "hazard": null,
+    "distance_m": null,
+    "distance_words": null,
+    "fenced": "unknown",
+    "children_nearby": null,
+    "place_words": null,
+    "heard": "ভাই কেন্দ্র কবে চালু হবে? মায়েরা প্রতিদিন জিজ্ঞাসা করে।",
+    "summary_en": "The note asks when the center will open and mentions mothers asking daily, without reporting any water hazard.",
+    "ask_next": null
+   }
+  },
+  {
+   "i": 16,
+   "model": "gemini-3.5-flash-lite",
+   "ms": 2733,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "pond",
+    "distance_m": 60,
+    "distance_words": null,
+    "fenced": "no",
+    "children_nearby": null,
+    "place_words": "বাড়ির দক্ষিণে",
+    "heard": "মাছের ঘের আছে বাড়ির দক্ষিণে, ষাট মিটার। বাঁধ আছে কিন্তু বেড়া নাই।",
+    "summary_en": "There is a fish enclosure to the south of the home at a distance of 60 meters, which has a dam but no fence.",
+    "ask_next": "How many small children are nearby?"
+   }
+  },
+  {
+   "i": 17,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 2767,
+   "wrong": [
+    {
+     "f": "hazard",
+     "want": "ditch",
+     "got": "pond"
+    }
+   ],
+   "got": {
+    "is_report": true,
+    "hazard": "pond",
+    "distance_m": 5,
+    "distance_words": null,
+    "fenced": "no",
+    "children_nearby": null,
+    "place_words": "বাড়ির পাশে",
+    "heard": "বাড়ির পাশে ডোবা, ৫ মিটার দূরে, বেড়া নাই।",
+    "summary_en": "There is a pond 5 meters from a home that is not fenced.",
+    "ask_next": "How many small children are nearby?"
+   }
+  },
+  {
+   "i": 18,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 1038,
+   "wrong": [],
+   "got": {
+    "is_report": false,
+    "hazard": null,
+    "distance_m": null,
+    "distance_words": null,
+    "fenced": "unknown",
+    "children_nearby": null,
+    "place_words": null,
+    "heard": "পানির কল নষ্ট, টিউবওয়েল ঠিক করা দরকার।",
+    "summary_en": "The note reports a broken water tap and a need for well repair, not a drowning hazard.",
+    "ask_next": null
+   }
+  },
+  {
+   "i": 19,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 2912,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "pond",
+    "distance_m": 12.5,
+    "distance_words": "দশ পনেরো মিটার",
+    "fenced": "unknown",
+    "children_nearby": null,
+    "place_words": "a home",
+    "heard": "দশ পনেরো মিটার দূরে একটা পুকুর, বাচ্চা কয়জন ঠিক জানি না।",
+    "summary_en": "There is a pond about 10 to 15 meters away from the home.",
+    "ask_next": "Is the pond fenced?"
+   }
+  },
+  {
+   "i": 20,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 1219,
+   "wrong": [
+    {
+     "f": "hazard",
+     "want": "other",
+     "got": "lake"
+    }
+   ],
+   "got": {
+    "is_report": true,
+    "hazard": "lake",
+    "distance_m": null,
+    "distance_words": "উঠানে চইলা আসে",
+    "fenced": "unknown",
+    "children_nearby": 4,
+    "place_words": "বাড়িতে",
+    "heard": "বিলের পানি বর্ষায় উঠানে চইলা আসে। চাইরটা ছোট বাচ্চা এই বাড়িতে।",
+    "summary_en": "Water from the lake enters the courtyard during the rainy season, and there are four small children at the home.",
+    "ask_next": "Is the area around the water fenced?"
+   }
+  },
+  {
+   "i": 21,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 4532,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "pond",
+    "distance_m": null,
+    "distance_words": null,
+    "fenced": "no",
+    "children_nearby": null,
+    "place_words": "puskunir par",
+    "heard": "puskunir par e khela kore baccara, bera bhanga",
+    "summary_en": "Children play by the pond and the fence is broken.",
+    "ask_next": "How many small children play near the pond?"
+   }
+  },
+  {
+   "i": 22,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 1036,
+   "wrong": [],
+   "got": {
+    "is_report": false,
+    "hazard": null,
+    "distance_m": null,
+    "distance_words": null,
+    "fenced": "unknown",
+    "children_nearby": null,
+    "place_words": null,
+    "heard": "আমাদের বাড়ির কাছে কোনো পুকুর বা ডোবা নাই।",
+    "summary_en": "There is no pond or ditch near the home.",
+    "ask_next": null
+   }
+  },
+  {
+   "i": 23,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 1077,
+   "wrong": [
+    {
+     "f": "distance_m",
+     "want": [
+      0,
+      1
+     ],
+     "got": null
+    }
+   ],
+   "got": {
+    "is_report": true,
+    "hazard": "ditch",
+    "distance_m": null,
+    "distance_words": "ঘর ঘেঁষে গেছে, এক মিটারও না",
+    "fenced": "no",
+    "children_nearby": 1,
+    "place_words": "ঘর",
+    "heard": "নালাটা ঘর ঘেঁষে গেছে, এক মিটারও না। ঢাকনা নাই। ছোট বাচ্চা একজন।",
+    "summary_en": "There is an unfenced ditch right next to the home where one small child lives.",
+    "ask_next": null
+   }
+  },
+  {
+   "i": 24,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 981,
+   "wrong": [
+    {
+     "f": "fenced",
+     "want": "unknown",
+     "got": "no"
+    }
+   ],
+   "got": {
+    "is_report": true,
+    "hazard": "ditch",
+    "distance_m": 2.7,
+    "distance_words": "ছয় হাত",
+    "fenced": "no",
+    "children_nearby": null,
+    "place_words": "সেপটিক ট্যাংকের গর্ত",
+    "heard": "সেপটিক ট্যাংকের গর্ত খোলা পইড়া আছে, পানি ভরা। ঘর থেকে ছয় হাত।",
+    "summary_en": "There is an open, water-filled septic tank pit located 2.7 metres from the home.",
+    "ask_next": "Are there any small children living in or near the home?"
+   }
+  },
+  {
+   "i": 25,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 1029,
+   "wrong": [],
+   "got": {
+    "is_report": false,
+    "hazard": null,
+    "distance_m": null,
+    "distance_words": null,
+    "fenced": "unknown",
+    "children_nearby": null,
+    "place_words": null,
+    "heard": "বাজারে চালের দাম বেড়েছে, পুকুরের মাছেরও দাম বেশি।",
+    "summary_en": "The note discusses the price of rice and fish in the market, not a water hazard near a home.",
+    "ask_next": null
+   }
+  },
+  {
+   "i": 26,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 5036,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "pond",
+    "distance_m": 100,
+    "distance_words": null,
+    "fenced": "yes",
+    "children_nearby": null,
+    "place_words": "behind the market",
+    "heard": "হাটখোলার পিছনে বড় দিঘি। ১০০ মিটার দূরে আমার ঘর। ইটের দেয়াল আছে চারদিকে।",
+    "summary_en": "There is a large pond behind the market, 100 meters from the home, which is surrounded by a brick wall.",
+    "ask_next": "How many small children are nearby?"
+   }
+  },
+  {
+   "i": 27,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 2315,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "pond",
+    "distance_m": null,
+    "distance_words": "কাছে",
+    "fenced": "no",
+    "children_nearby": 7,
+    "place_words": "পুকুর",
+    "heard": "পুকুর কাছে। বেড়া নাই। বাচ্চা সাতজন।",
+    "summary_en": "There is a pond near the home with no fence and seven children nearby.",
+    "ask_next": "How many metres away is the pond from the home?"
+   }
+  },
+  {
+   "i": 28,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 3079,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "ditch",
+    "distance_m": null,
+    "distance_words": null,
+    "fenced": "unknown",
+    "children_nearby": null,
+    "place_words": "মাঝখানে একটা ডোবা",
+    "heard": "আমরা দশটা পরিবার থাকি, মাঝখানে একটা ডোবা।",
+    "summary_en": "There is a ditch located in the middle of an area where ten families live.",
+    "ask_next": "How many small children live in these families?"
+   }
+  },
+  {
+   "i": 29,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 2753,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "river",
+    "distance_m": 500,
+    "distance_words": "আধা কিলোমিটার",
+    "fenced": "unknown",
+    "children_nearby": 2,
+    "place_words": "ব্রহ্মপুত্রের চর",
+    "heard": "ব্রহ্মপুত্রের চরে থাকি, ঘর থেকে নদী আধা কিলোমিটার। বাচ্চা দুইজন।",
+    "summary_en": "There is a river half a kilometer away from the home on the Brahmaputra char, and there are two children nearby.",
+    "ask_next": "Is the river area fenced?"
+   }
+  }
+ ]
+}

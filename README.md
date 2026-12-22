@@ -1,77 +1,94 @@
-# Nine to One
+# Within Reach
 
-**About 8,000 village day-cares that keep toddlers away from ponds have closed. If you can reopen only twenty this month, which twenty?**
+**The water is within reach. Someone watching should be too.**
 
-Nine to One is a planning map for that decision. A programme officer sets how many centres the budget allows. The map shows which to open first and why. Former caregivers can report water near homes by speaking Bangla, and the plan updates.
+About 300,000 people drown every year, and nearly a quarter of them are children under five ([WHO, 2026](https://www.who.int/news-room/fact-sheets/detail/drowning)). The World Health Organization says supervised childcare in the community can reduce the risk, and childcare is part of the [PROTECT strategies](https://www.who.int/news/item/23-07-2026-who-launches-seven-strategies-to-prevent-drowning) it launched in July 2026. But a programme with money for twenty centres still has to decide where they go.
 
-## The problem
+Within Reach is a planning map for that decision. It shows where small children live closest to open water, picks the sites that would reach them, and gives a reason for each one. People who live there can report a pond the map is missing, by speaking or typing in their own language.
 
-- In rural Bangladesh most drownings of children under five happen in ponds and ditches less than 20 m from home, between 9 am and 1 pm, while caregivers are busy with housework ([Injury Epidemiology, 2021](https://injepijournal.biomedcentral.com/articles/10.1186/s40621-021-00351-9)).
-- Village creches work. In a study where 116,054 children were exposed to the interventions, the risk ratio for creche-only children was 0.34 at age one, 0.09 at two and 0.04 at three ([Alonge et al., 2020](https://link.springer.com/article/10.1186/s40621-020-00245-2)).
-- The first phase of the government's day-care project ended in December 2025 ([Prothom Alo](https://en.prothomalo.com/opinion/op-ed/xc7ej3lqr5)). In July 2026 around 8,000 centres were still closed, waiting for the second phase to be approved ([The Daily Star](https://www.thedailystar.net/news/bangladesh/news/who-launches-drowning-prevention-roadmap-bangladeshs-child-care-swimsafe-programmes-remain-stalled-4231901)).
-- Distance from home is one of the two most common reasons children do not attend ([IJERPH, 2022](https://www.mdpi.com/1660-4601/19/15/9537)).
+## Three places, three stories
+
+| Place | Why here |
+|---|---|
+| Mayuge, Uganda, on Lake Victoria | In a study of 505 lakeside households, 85.7% had experienced a drowning incident in their area, and 64.2% reported no safety measures such as signs or fences ([Injury Prevention, 2024](https://doi.org/10.1136/ip-2023-045106)). |
+| Sherpur Sadar, Bangladesh | Around 8,000 village day-cares across the country were still closed in July 2026, waiting for a new project phase ([The Daily Star](https://www.thedailystar.net/news/bangladesh/news/who-launches-drowning-prevention-roadmap-bangladeshs-child-care-swimsafe-programmes-remain-stalled-4231901)). |
+| Tam Nong, Vietnam, in the Mekong Delta | In 2001, 810 temporary childcare centres opened across the delta for children whose parents had to leave home to work. In Dong Thap province the idea started in this district ([case study](https://preventionweb.net/files/submissions/9958_Casestudy7.pdf)). |
+
+The same code runs all three. To add a district, put its name and bounding box in `prep/places.py` and run the scripts in `prep/` numbered 10 to 12. They use open data that covers most countries.
+
+There is good evidence that centres like these work. In a study in rural Bangladesh where 116,054 children were exposed to the interventions, the risk ratio for children in day-care alone was 0.34 at age one, 0.09 at two and 0.04 at three ([Alonge et al., 2020](https://link.springer.com/article/10.1186/s40621-020-00245-2)).
 
 ## Who decides what
 
 | Step | Done by |
 |---|---|
-| Turn a spoken or typed Bangla note into a hazard record | AI (Gemini) |
-| Check that record and mark the place | The caregiver |
-| Choose centres and hand out places | Fixed rules, no AI |
+| Turn a spoken or typed note into a record of the water | AI (Gemini) |
+| Check that record and mark the place | The person reporting |
+| Choose sites and hand out places | Fixed rules, no AI |
 | Approve the plan | The programme officer |
 
 ## What the app does
 
-- Moves the plan as you change the budget, and gives a reason for every centre it opens.
-- Marks each choice as firm or close. It solves the plan again with nine mixes of the numbers I chose myself, and counts how often each centre still opens. Close calls are the ones to visit first.
-- Lets the officer overrule it: always open a centre, or leave one out.
-- Reads a caregiver's Bangla note and shows what it understood. Every field can be corrected before it counts. You can also fill the form in by hand, without AI.
-- Loads a programme's own centres from a CSV file, which stays on the device, and exports the plan as CSV or a printed list.
-- Works in English and Bangla, on a phone or a laptop.
+- Moves the plan as you change the budget, and gives a reason for every site it opens.
+- Marks each choice as firm or close. It solves the plan again with nine mixes of the numbers I chose myself, and counts how often each site still opens. Close calls are the ones to visit first.
+- Lets the officer overrule it: always open a site, or leave one out.
+- Reads a note in the speaker's language and shows what it understood in English. Every field can be corrected before it counts. You can also fill the form in by hand, without AI.
+- Loads a programme's own sites from a CSV file, which stays on the device, and exports the plan as CSV or a printed list.
 
 ## Results
 
-These numbers are for Sherpur Sadar upazila: 178 simulated centres, 20 reopened, 500 places. The middle column counts places going to children aged 1-4 who live beside mapped water.
+Twenty sites open, 25 places each, 500 places in all. The numbers are places going to children aged 1-4 who live beside mapped water.
 
-| Rule | Places beside water | Average walk |
+<!-- results -->
+| Place | Sites to choose from | Children beside water | Spread evenly | Busiest sites first | Within Reach |
+|---|---|---|---|---|---|
+| Mayuge, Uganda | 160 | 0.6% | 5 | 0 | **41** |
+| Sherpur Sadar, Bangladesh | 178 | 6.0% | 94 | 280 | **319** |
+| Tam Nong, Vietnam | 120 | 73.6% | 271 | 487 | **496** |
+
+Average walk, spread evenly and with this plan: Mayuge 180 m and 147 m; Sherpur Sadar 213 m and 224 m; Tam Nong 254 m and 192 m.
+<!-- /results -->
+
+In Mayuge homes are spread inland, so few small children live within 50 m of mapped water and even the best plan has few of them to reach. In Tam Nong most sites are already beside a canal, so opening the busiest ones first does nearly as well.
+
+Even spread is the mean of 200 random draws. The plan limits how many sites one local area can get. The tables are written from the saved results by `scripts/readme-tables.ts`.
+
+An exact solver (HiGHS) proves the best score any plan could reach under the same rules:
+
+<!-- exact -->
+| Place | Best possible score | This solver |
 |---|---|---|
-| Spread evenly over the unions (mean of 200 random draws) | 94 | 213 m |
-| Centres with the most children nearby | 280 | 204 m |
-| Nine to One, no union above 3 centres (the default) | 319 | 224 m |
-| Nine to One, no limit per union | 391 | 247 m |
-
-Children walk a little further under the plan, and the app says so.
-
-An exact solver (HiGHS) proves that the best possible plan scores 852.8 with the union limit and 932.3 without it. The solver in the browser gets 851.9 and 931.5 (`results/exact.json`, `results/compare.json`).
+| Mayuge, Uganda | 485.1 | 485.1 |
+| Sherpur Sadar, Bangladesh | 852.8 | 851.9 |
+| Tam Nong, Vietnam | 1207.4 | 1205.8 |
+<!-- /exact -->
 
 ### How well the AI reads notes
 
-I wrote 30 more notes before running the AI on any of them, and did not change the prompt afterwards. They cover dialect, Banglish, English, notes that are not reports, and one that tries to give the AI orders. It read 25 of the 30 fully right. The five mistakes:
+I wrote 30 notes in ten languages before running the current prompt on any of them, and did not change it afterwards: English, Spanish, French, Portuguese, Vietnamese, Swahili, Hindi, Indonesian, Arabic and Tagalog. It read 29 of the 30 fully right. The mistake was a Tagalog stream recorded as a pond (`results/languages.json`). Google's service was busy for three of the notes, and those answers come from asking again.
 
-- a ditch that had already been filled in was accepted as a hazard
-- "there is no pond near us" was accepted as a report
-- a fish enclosure was called "other" where I expected "pond"
-- "not even one metre" was left without a distance
-- an open pit was marked as unfenced, though the note never mentioned a fence
+Another 30 notes, mostly Bangla, scored 25 with an older prompt and 26 with this one. I had seen their results before I changed the prompt, so they are a check that nothing broke, not a clean test (`results/heldout.json`, `results/heldout-again.json`).
 
-This is why a person checks every note before it reaches the map. I wrote the notes myself; they were not collected from caregivers. Three notes spoken by a synthetic voice were read right, but recordings of real people are not tested yet (`results/heldout.json`, `scripts/notes-heldout.json`).
+I wrote all the notes myself, with short sentences. Recordings of real people are not tested yet. This is why a person checks every note before it reaches the map.
 
 ### How much water the satellite misses
 
-I compared the satellite layer with 57 ponds and wetlands that OpenStreetMap volunteers had drawn by hand.
+I compared the satellite layer with ponds, lakes and wetlands that OpenStreetMap volunteers had drawn by hand.
 
-| Size of hand-drawn water | Drawn | Satellite saw any water |
+<!-- water -->
+| Size of hand-drawn water | Mayuge: seen of drawn | Sherpur Sadar: seen of drawn |
 |---|---|---|
-| Under 500 m² | 27 | 0 |
-| 500 to 1,000 m² | 6 | 1 |
-| 1,000 to 5,000 m² | 10 | 2 |
-| Over 5,000 m² | 14 | 10 |
+| Under 500 m² | 0 of 5 | 0 of 27 |
+| 500 to 1,000 m² | none drawn | 1 of 6 |
+| 1,000 to 5,000 m² | 0 of 1 | 2 of 10 |
+| Over 5,000 m² | 6 of 6 | 10 of 14 |
+<!-- /water -->
 
-The small ponds beside houses are the ones it cannot see, so the caregivers' reports matter. The map adds the hand-drawn shapes under 5,000 m². It leaves larger ones to the satellite, because the four biggest were at most 10% wet in its images (`results/satellite-check.json`, `prep/08_satellite_check.py`).
+The small ponds beside houses are the ones it cannot see, so people's reports matter. The map adds hand-drawn shapes under 5,000 m² and leaves larger ones to the satellite, because some of the biggest drawn shapes were almost dry in its images.
 
 ### What one report changes
 
-I placed a single made-up report of an unfenced ditch at 300 random homes with no mapped water nearby. It changed which centres open 18 times (`results/demo.json`, `scripts/demo-numbers.ts`). Most of the time it takes several reports.
+In Sherpur Sadar I placed a single made-up report of an unfenced ditch at 300 random homes with no mapped water nearby. It changed which sites open 18 times (`results/demo.json`). Most of the time it takes several reports.
 
 ## Run it
 
@@ -79,37 +96,42 @@ I placed a single made-up report of an unfenced ditch at 300 random homes with n
 npm install
 copy .env.example .env.local      # add a free Gemini API key
 npm run dev
-npm test                          # 23 tests
+npm test
 ```
 
-The map and planner work without a key. Only new notes need one; the three on-screen examples have saved answers.
+The map and planner work without a key. Only new notes need one; the on-screen examples have saved answers.
 
 ## Data
 
 | Layer | Source | Licence |
 |---|---|---|
-| Homes | Microsoft Global ML Building Footprints | ODbL |
+| Homes, Bangladesh | Microsoft Global ML Building Footprints | ODbL |
+| Homes, Uganda and Vietnam | Overture Maps, with Google, Microsoft and OpenStreetMap buildings | ODbL |
 | Children aged 1-4 | WorldPop 2025, R2025A, 100 m | CC BY 4.0 |
-| Unions | geoBoundaries; Bangladesh Bureau of Statistics, OCHA | CC BY 3.0 IGO |
+| Local areas, Bangladesh | geoBoundaries; Bangladesh Bureau of Statistics, OCHA | CC BY 3.0 IGO |
+| Local areas, Uganda | geoBoundaries; UNHCR | CC BY 3.0 IGO |
+| Local areas, Vietnam | Overture Maps | ODbL |
 | Small ponds | OpenStreetMap contributors, through Overture Maps | ODbL |
-| Water | Contains modified Copernicus Sentinel data, 4 dates, Oct 2025 to Feb 2026 | Copernicus terms |
+| Water | Contains modified Copernicus Sentinel data, four dates per place, Oct 2025 to Aug 2026 | Copernicus terms |
+| Globe | Natural Earth | Public domain |
 
-`prep/` holds the scripts, in order. Raw files are not in the repository.
+Raw files are not in the repository.
 
 ## Limits
 
-- **Centre positions are simulated.** The programme's list is not public.
-- **Satellite pixels are 10 m wide.** Most small ponds are missed, as shown above, and the images are from October to February, so monsoon water is not there. No water on the map does not mean a place is safe.
-- "Beside water" means within 50 m of a mapped water pixel, not the 20 m in the research, because the pixels are too coarse for 20 m.
-- Child numbers are estimates. Many homes are missing from the building map.
+- **The sites are simulated.** Real lists of childcare sites are not public.
+- **Satellite pixels are 10 m wide.** Most small ponds are missed. No water on the map does not mean a place is safe.
+- "Beside water" means within 50 m of mapped water. The research in Bangladesh found most drownings within 20 m of home, but the pixels are too coarse for that.
+- The map keeps water seen on at least two of four dates, so it leaves the flood season out, although drowning is more common in the rainy months. In Tam Nong, water covered 38% of the satellite window in late November and about 6% from January to March (`results/satellite-dates.txt`).
+- Child numbers are estimates, and "homes" are all mapped buildings, including shops and sheds. Some homes are missing.
 - Walks are straight-line distance times 1.25. Canals without bridges are not considered.
-- Counting a place beside water as worth three others, and halving a place's value at the longest walk, are my choices, not findings. If water counts for nothing extra, the plan changes completely: only 25 places go to children beside water. The nine versions in the app do not include that case.
+- Counting a place beside water as worth three others, and halving a place's value at the longest walk, are my choices, not findings. In Sherpur Sadar, if water counts for nothing extra, only 25 places go to children beside water.
+- The strongest evidence for this kind of centre comes from Bangladesh. It may not carry over unchanged to other countries. The Uganda study covers drowning at all ages.
 - The comparison shows how well the plan meets its own goal on this data. It does not show drownings prevented, so the app shows no such number.
-- Nobody from the programme has used this yet.
-- I adjusted the prompt on 8 earlier notes, which it now reads right. Those 8 are not evidence of accuracy.
+- No programme has used this yet.
 
 ## Privacy
 
-Notes go to Google Gemini to be read. The app asks people not to say names. Reports and choices are saved in the browser on that device, not on a server, and can be cleared there. Child numbers are shown per centre, never per home.
+Notes go to Google Gemini to be read. The app asks people not to say names. Reports and choices are saved in the browser on that device, not on a server, and can be cleared there. Child numbers are shown per site, never per home.
 
 Built with help from AI coding tools. Code: MIT.

@@ -1,0 +1,563 @@
+{
+ "sum": {
+  "notes": 30,
+  "answered": 30,
+  "fullyRight": 29,
+  "perField": {
+   "is_report": 30,
+   "hazard": 29,
+   "distance_m": 30,
+   "fenced": 30,
+   "children_nearby": 30
+  },
+  "medianMs": 1157
+ },
+ "res": [
+  {
+   "i": 0,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 1378,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "pond",
+    "distance_m": 7.5,
+    "distance_words": "ten steps away",
+    "fenced": "no",
+    "children_nearby": null,
+    "place_words": "behind our kitchen",
+    "heard": "There's a pond right behind our kitchen, about ten steps away, and no fence at all.",
+    "summary_en": "There is a pond 7.5 metres behind the kitchen with no fence.",
+    "ask_next": "How many small children are nearby?"
+   }
+  },
+  {
+   "i": 1,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 2322,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "well",
+    "distance_m": 6,
+    "distance_words": "twenty feet",
+    "fenced": "yes",
+    "children_nearby": 3,
+    "place_words": "the yard",
+    "heard": "The well in the yard has a locked cover now, twenty feet from the door. Three little ones live here.",
+    "summary_en": "There is a well with a locked cover 6 metres from the home where three small children live.",
+    "ask_next": null
+   }
+  },
+  {
+   "i": 2,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 1039,
+   "wrong": [],
+   "got": {
+    "is_report": false,
+    "hazard": null,
+    "distance_m": null,
+    "distance_words": null,
+    "fenced": "unknown",
+    "children_nearby": null,
+    "place_words": null,
+    "heard": "Can you tell me when the centre opens again? My sister needs a place for her son.",
+    "summary_en": "The note is an inquiry about a centre's opening hours and does not report a water hazard.",
+    "ask_next": null
+   }
+  },
+  {
+   "i": 3,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 1108,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "ditch",
+    "distance_m": 5,
+    "distance_words": null,
+    "fenced": "no",
+    "children_nearby": null,
+    "place_words": "Detrás de la casa",
+    "heard": "Detrás de la casa hay una zanja llena de agua, a cinco metros. No tiene cerca.",
+    "summary_en": "There is a water-filled ditch five meters behind the home that is not fenced.",
+    "ask_next": "How many small children are nearby?"
+   }
+  },
+  {
+   "i": 4,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 1188,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "river",
+    "distance_m": 15,
+    "distance_words": "unos veinte pasos",
+    "fenced": "unknown",
+    "children_nearby": 2,
+    "place_words": "junto al río",
+    "heard": "Vivimos junto al río, a unos veinte pasos, y tengo dos niños pequeños.",
+    "summary_en": "There is a river about 15 metres from the home where two small children live.",
+    "ask_next": "Is the river fenced?"
+   }
+  },
+  {
+   "i": 5,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 894,
+   "wrong": [],
+   "got": {
+    "is_report": false,
+    "hazard": null,
+    "distance_m": null,
+    "distance_words": null,
+    "fenced": "unknown",
+    "children_nearby": null,
+    "place_words": null,
+    "heard": "Aquí no hay agua cerca, solo la carretera.",
+    "summary_en": "There is no water near the home, only a road.",
+    "ask_next": null
+   }
+  },
+  {
+   "i": 6,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 981,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "well",
+    "distance_m": 3,
+    "distance_words": null,
+    "fenced": "no",
+    "children_nearby": null,
+    "place_words": "la maison",
+    "heard": "Il y a un puits sans couvercle à trois mètres de la maison, sans barrière.",
+    "summary_en": "There is an uncovered well three meters from the home with no barrier.",
+    "ask_next": "How many small children are nearby?"
+   }
+  },
+  {
+   "i": 7,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 1024,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "pond",
+    "distance_m": 100,
+    "distance_words": null,
+    "fenced": "yes",
+    "children_nearby": null,
+    "place_words": "l'étang",
+    "heard": "L'étang est à cent mètres, il est entouré d'une bonne clôture.",
+    "summary_en": "There is a pond 100 metres away from the home that is fenced.",
+    "ask_next": "How many small children are nearby?"
+   }
+  },
+  {
+   "i": 8,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 1147,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "canal",
+    "distance_m": null,
+    "distance_words": "juste devant chez nous",
+    "fenced": "unknown",
+    "children_nearby": 4,
+    "place_words": "juste devant chez a home",
+    "heard": "Le canal passe juste devant chez nous, quatre petits enfants jouent là tous les jours.",
+    "summary_en": "There is a canal right in front of a home where four small children play every day.",
+    "ask_next": "Is the canal fenced?"
+   }
+  },
+  {
+   "i": 9,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 1639,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "pond",
+    "distance_m": 30,
+    "distance_words": null,
+    "fenced": "no",
+    "children_nearby": 5,
+    "place_words": "a home",
+    "heard": "Tem um açude a uns trinta metros da casa, sem cerca, e cinco crianças pequenas.",
+    "summary_en": "There is a pond 30 metres from a home with five small children nearby and no fence.",
+    "ask_next": null
+   }
+  },
+  {
+   "i": 10,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 5602,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "lake",
+    "distance_m": null,
+    "distance_words": "muito perto da porta da cozinha",
+    "fenced": "unknown",
+    "children_nearby": null,
+    "place_words": "porta da cozinha",
+    "heard": "A lagoa fica muito perto da porta da cozinha.",
+    "summary_en": "There is a lake very close to the kitchen door.",
+    "ask_next": "Are there any small children living in the home?"
+   }
+  },
+  {
+   "i": 11,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 963,
+   "wrong": [],
+   "got": {
+    "is_report": false,
+    "hazard": null,
+    "distance_m": null,
+    "distance_words": null,
+    "fenced": "unknown",
+    "children_nearby": null,
+    "place_words": null,
+    "heard": "A vala foi tapada no mês passado, agora está seca e segura.",
+    "summary_en": "The ditch was covered last month and is now dry and safe.",
+    "ask_next": null
+   }
+  },
+  {
+   "i": 12,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 1083,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "pond",
+    "distance_m": 7.5,
+    "distance_words": "mười bước chân",
+    "fenced": "no",
+    "children_nearby": null,
+    "place_words": "Sau nhà tôi",
+    "heard": "Sau nhà tôi có cái ao, cách khoảng mười bước chân, không có hàng rào.",
+    "summary_en": "There is a pond behind the home at a distance of 7.5 meters with no fence.",
+    "ask_next": "How many small children are nearby?"
+   }
+  },
+  {
+   "i": 13,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 1038,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "canal",
+    "distance_m": 4,
+    "distance_words": null,
+    "fenced": "unknown",
+    "children_nearby": 3,
+    "place_words": "ngay trước a home",
+    "heard": "Con kênh ngay trước nhà, cách bốn mét, có ba đứa nhỏ.",
+    "summary_en": "There is a canal four metres from a home where three small children are present.",
+    "ask_next": "Is the canal fenced?"
+   }
+  },
+  {
+   "i": 14,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 856,
+   "wrong": [],
+   "got": {
+    "is_report": false,
+    "hazard": null,
+    "distance_m": null,
+    "distance_words": null,
+    "fenced": "unknown",
+    "children_nearby": null,
+    "place_words": null,
+    "heard": "Mùa nước nổi năm nay lúa bán được giá.",
+    "summary_en": "The note discusses rice prices during the flood season and does not report a specific water hazard near a home.",
+    "ask_next": null
+   }
+  },
+  {
+   "i": 15,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 1157,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "ditch",
+    "distance_m": 6,
+    "distance_words": "hatua nane",
+    "fenced": "no",
+    "children_nearby": null,
+    "place_words": "karibu na nyumba yetu",
+    "heard": "Kuna shimo lenye maji karibu na nyumba yetu, hatua nane tu. Hakuna uzio.",
+    "summary_en": "There is a water-filled ditch six meters from the home with no fence.",
+    "ask_next": "How many small children are nearby?"
+   }
+  },
+  {
+   "i": 16,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 921,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "lake",
+    "distance_m": 50,
+    "distance_words": null,
+    "fenced": "unknown",
+    "children_nearby": 2,
+    "place_words": "nyumbani",
+    "heard": "Ziwa liko mita hamsini kutoka nyumbani, watoto wadogo wawili wanaishi hapa.",
+    "summary_en": "There is a lake 50 metres from the home where two small children live.",
+    "ask_next": "Is the lake fenced?"
+   }
+  },
+  {
+   "i": 17,
+   "model": "gemini-3.5-flash-lite",
+   "ms": 10276,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "well",
+    "distance_m": 15,
+    "distance_words": "mita kumi na tano",
+    "fenced": "yes",
+    "children_nearby": null,
+    "place_words": "a home",
+    "heard": "Kisima kimezungushiwa uzio imara, mita kumi na tano.",
+    "summary_en": "There is a well fifteen metres away from a home, and it is strongly fenced.",
+    "ask_next": "How many small children are nearby?"
+   }
+  },
+  {
+   "i": 18,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 1114,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "pond",
+    "distance_m": 9,
+    "distance_words": "बीस हाथ",
+    "fenced": "no",
+    "children_nearby": null,
+    "place_words": "घर के पीछे",
+    "heard": "घर के पीछे तालाब है, बीस हाथ दूर, कोई बाड़ नहीं है।",
+    "summary_en": "There is a pond behind the home at a distance of 9 metres with no fence.",
+    "ask_next": "How many small children are nearby?"
+   }
+  },
+  {
+   "i": 19,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 1095,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "canal",
+    "distance_m": 40,
+    "distance_words": null,
+    "fenced": "unknown",
+    "children_nearby": 6,
+    "place_words": "घर",
+    "heard": "नहर घर से 40 मीटर दूर है और यहाँ छह छोटे बच्चे हैं।",
+    "summary_en": "There is a canal 40 metres from the home and six small children are nearby.",
+    "ask_next": "Is the canal fenced?"
+   }
+  },
+  {
+   "i": 20,
+   "model": "gemini-3.5-flash-lite",
+   "ms": 1245,
+   "wrong": [],
+   "got": {
+    "is_report": false,
+    "hazard": null,
+    "distance_m": null,
+    "distance_words": null,
+    "fenced": "unknown",
+    "children_nearby": null,
+    "place_words": null,
+    "heard": "कल मौसम बहुत अच्छा था।",
+    "summary_en": "The note states that the weather was very good yesterday.",
+    "ask_next": null
+   }
+  },
+  {
+   "i": 21,
+   "model": "gemini-3.5-flash-lite",
+   "ms": 1271,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "pond",
+    "distance_m": 2,
+    "distance_words": null,
+    "fenced": "no",
+    "children_nearby": null,
+    "place_words": "samping rumah",
+    "heard": "Ada kolam di samping rumah, jaraknya dua meter, tidak ada pagar.",
+    "summary_en": "There is a pond next to a home, two meters away, with no fence.",
+    "ask_next": "How many small children are nearby?"
+   }
+  },
+  {
+   "i": 22,
+   "model": "gemini-3.5-flash-lite",
+   "ms": 2611,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "river",
+    "distance_m": 25,
+    "distance_words": "kira-kira dua puluh lima meter",
+    "fenced": "unknown",
+    "children_nearby": 3,
+    "place_words": "di belakang rumah kami",
+    "heard": "Sungai di belakang rumah kami, kira-kira dua puluh lima meter, anak kecilnya tiga.",
+    "summary_en": "There is a river 25 metres behind our home, and there are three small children nearby.",
+    "ask_next": "Is the river fenced?"
+   }
+  },
+  {
+   "i": 23,
+   "model": "gemini-3.1-flash-lite",
+   "ms": 4503,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "ditch",
+    "distance_m": null,
+    "distance_words": "dekat pintu",
+    "fenced": "unknown",
+    "children_nearby": null,
+    "place_words": "di depan rumah",
+    "heard": "Selokan di depan rumah dalam sekali, dekat pintu.",
+    "summary_en": "There is a deep ditch in front of the home near the door.",
+    "ask_next": "Are there any small children living in the home?"
+   }
+  },
+  {
+   "i": 24,
+   "model": "gemini-3.5-flash-lite",
+   "ms": 897,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "pond",
+    "distance_m": 10,
+    "distance_words": "على بعد عشرة أمتار",
+    "fenced": "no",
+    "children_nearby": null,
+    "place_words": "خلف المنزل",
+    "heard": "توجد بركة ماء خلف المنزل على بعد عشرة أمتار ولا يوجد سياج.",
+    "summary_en": "There is a water pond 10 metres behind the home with no fence.",
+    "ask_next": "How many small children are nearby?"
+   }
+  },
+  {
+   "i": 25,
+   "model": "gemini-3.5-flash-lite",
+   "ms": 1544,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "well",
+    "distance_m": 3.8,
+    "distance_words": "خمس خطوات",
+    "fenced": "no",
+    "children_nearby": 2,
+    "place_words": "أمام البيت",
+    "heard": "البئر مكشوفة أمام البيت، خمس خطوات فقط، وعندنا طفلان صغيران.",
+    "summary_en": "An uncovered well is located five steps in front of the home, and there are two small children nearby.",
+    "ask_next": null
+   }
+  },
+  {
+   "i": 26,
+   "model": "gemini-3.5-flash-lite",
+   "ms": 1870,
+   "wrong": [],
+   "got": {
+    "is_report": false,
+    "hazard": null,
+    "distance_m": null,
+    "distance_words": null,
+    "fenced": "unknown",
+    "children_nearby": null,
+    "place_words": null,
+    "heard": "شكرا لكم على المساعدة.",
+    "summary_en": "The note expresses thanks for the help and does not report any water hazard.",
+    "ask_next": null
+   }
+  },
+  {
+   "i": 27,
+   "model": "gemini-3.5-flash-lite",
+   "ms": 1390,
+   "wrong": [
+    {
+     "f": "hazard",
+     "want": "river",
+     "got": "pond"
+    }
+   ],
+   "got": {
+    "is_report": true,
+    "hazard": "pond",
+    "distance_m": 15,
+    "distance_words": null,
+    "fenced": "no",
+    "children_nearby": null,
+    "place_words": "likod ng bahay",
+    "heard": "May sapa sa likod ng bahay, mga labinlimang metro, walang bakod.",
+    "summary_en": "There is a pond 15 metres behind the home without a fence.",
+    "ask_next": "How many small children are nearby?"
+   }
+  },
+  {
+   "i": 28,
+   "model": "gemini-3.5-flash-lite",
+   "ms": 1223,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "well",
+    "distance_m": null,
+    "distance_words": "malapit lang",
+    "fenced": "unknown",
+    "children_nearby": 4,
+    "place_words": "malapit lang sa kusina",
+    "heard": "Yung balon malapit lang sa kusina, apat na bata ang nakatira dito.",
+    "summary_en": "There is a well close to the kitchen where four children live.",
+    "ask_next": "Is the well fenced?"
+   }
+  },
+  {
+   "i": 29,
+   "model": "gemini-3.5-flash-lite",
+   "ms": 1067,
+   "wrong": [],
+   "got": {
+    "is_report": true,
+    "hazard": "canal",
+    "distance_m": 3,
+    "distance_words": null,
+    "fenced": "unknown",
+    "children_nearby": null,
+    "place_words": "tabi ng bahay",
+    "heard": "May kanal sa tabi ng bahay, tatlong metro.",
+    "summary_en": "There is a canal three meters from the home.",
+    "ask_next": "Is the canal fenced?"
+   }
+  }
+ ]
+}

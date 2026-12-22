@@ -1,0 +1,118 @@
+{
+ "base": {
+  "besideWater": 496.3,
+  "childrenBeside": 2563,
+  "opens": [
+   "Tràm Chim 20",
+   "Tràm Chim 18",
+   "Phú Thọ 7",
+   "Tràm Chim 17",
+   "Tràm Chim 21",
+   "An Hòa 3",
+   "Tràm Chim 13",
+   "Phú Cường 24",
+   "Tràm Chim 19",
+   "Phú Thọ 8",
+   "Tam Nông 13",
+   "Phú Thọ 17",
+   "Phú Cường 18",
+   "An Hòa 6",
+   "Phú Cường 17",
+   "An Hòa 14",
+   "Phú Cường 19",
+   "Tam Nông 22",
+   "Tam Nông 24",
+   "Phú Thọ 14"
+  ]
+ },
+ "twelveExamples": {
+  "around": "An Hòa 10",
+  "reports": 12,
+  "newlyBeside": 14.8,
+  "opens": [
+   "An Hòa 10"
+  ],
+  "waits": [
+   "Phú Thọ 14"
+  ],
+  "placesBesideWater": 496.3
+ },
+ "oneReport": {
+  "tries": 300,
+  "changedThePlan": 6,
+  "where": [
+   {
+    "lat": 10.73464,
+    "lon": 105.36686,
+    "newlyBeside": 3.3,
+    "opens": [
+     "An Hòa 10"
+    ],
+    "waits": [
+     "Phú Thọ 14"
+    ],
+    "placesBesideWater": 496.3
+   },
+   {
+    "lat": 10.66442,
+    "lon": 105.42648,
+    "newlyBeside": 2,
+    "opens": [
+     "Phú Thọ 29"
+    ],
+    "waits": [
+     "Phú Thọ 14"
+    ],
+    "placesBesideWater": 496.2
+   },
+   {
+    "lat": 10.66457,
+    "lon": 105.42667,
+    "newlyBeside": 2.4,
+    "opens": [
+     "Phú Thọ 29"
+    ],
+    "waits": [
+     "Phú Thọ 14"
+    ],
+    "placesBesideWater": 496.3
+   },
+   {
+    "lat": 10.66457,
+    "lon": 105.42667,
+    "newlyBeside": 2.4,
+    "opens": [
+     "Phú Thọ 29"
+    ],
+    "waits": [
+     "Phú Thọ 14"
+    ],
+    "placesBesideWater": 496.3
+   },
+   {
+    "lat": 10.66374,
+    "lon": 105.42328,
+    "newlyBeside": 1,
+    "opens": [
+     "Phú Thọ 29"
+    ],
+    "waits": [
+     "Phú Thọ 14"
+    ],
+    "placesBesideWater": 495.3
+   },
+   {
+    "lat": 10.73478,
+    "lon": 105.36714,
+    "newlyBeside": 2.2,
+    "opens": [
+     "An Hòa 10"
+    ],
+    "waits": [
+     "Phú Thọ 14"
+    ],
+    "placesBesideWater": 496.3
+   }
+  ]
+ }
+}
