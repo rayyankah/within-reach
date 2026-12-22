@@ -1,0 +1,264 @@
+{
+ "base": {
+  "besideWater": 318.8,
+  "childrenBeside": 2890,
+  "opens": [
+   "Bhatsala 6",
+   "Char Sherpur 11",
+   "Sherpur Paurashava 1",
+   "Bhatsala 14",
+   "Bhatsala 5",
+   "Char Sherpur 9",
+   "Bajitkhila 4",
+   "Pakuria 10",
+   "Pakuria 7",
+   "Lakshmanpur 6",
+   "Pakuria 4",
+   "Bajitkhila 5",
+   "Char Sherpur 1",
+   "Betmari Ghughurakandi 1",
+   "Kamarer Char 10",
+   "Char Pakshimari 10",
+   "Kamaria 10",
+   "Kamarer Char 6",
+   "Kamaria 1",
+   "Betmari Ghughurakandi 5"
+  ]
+ },
+ "twelveExamples": {
+  "around": "Bhatsala 4",
+  "reports": 12,
+  "newlyBeside": 72.1,
+  "opens": [
+   "Bhatsala 4",
+   "Bhatsala 3"
+  ],
+  "waits": [
+   "Bhatsala 14",
+   "Bhatsala 5"
+  ],
+  "placesBesideWater": 318.8
+ },
+ "oneReport": {
+  "tries": 300,
+  "changedThePlan": 18,
+  "where": [
+   {
+    "lat": 24.92928,
+    "lon": 89.97149,
+    "newlyBeside": 9.7,
+    "opens": [
+     "Char Pakshimari 7"
+    ],
+    "waits": [
+     "Betmari Ghughurakandi 5"
+    ],
+    "placesBesideWater": 322.8
+   },
+   {
+    "lat": 25.00864,
+    "lon": 90.02104,
+    "newlyBeside": 4.4,
+    "opens": [
+     "Bhatsala 4"
+    ],
+    "waits": [
+     "Bhatsala 5"
+    ],
+    "placesBesideWater": 318.8
+   },
+   {
+    "lat": 25.00911,
+    "lon": 90.02423,
+    "newlyBeside": 8,
+    "opens": [
+     "Bhatsala 3"
+    ],
+    "waits": [
+     "Bhatsala 5"
+    ],
+    "placesBesideWater": 318.8
+   },
+   {
+    "lat": 24.98616,
+    "lon": 89.95631,
+    "newlyBeside": 5,
+    "opens": [
+     "Char Mucharia 11"
+    ],
+    "waits": [
+     "Betmari Ghughurakandi 5"
+    ],
+    "placesBesideWater": 320.8
+   },
+   {
+    "lat": 24.9748,
+    "lon": 89.98512,
+    "newlyBeside": 8.2,
+    "opens": [
+     "Lakshmanpur 18"
+    ],
+    "waits": [
+     "Betmari Ghughurakandi 5"
+    ],
+    "placesBesideWater": 326.2
+   },
+   {
+    "lat": 24.94528,
+    "lon": 89.9585,
+    "newlyBeside": 5.5,
+    "opens": [
+     "Char Pakshimari 5"
+    ],
+    "waits": [
+     "Betmari Ghughurakandi 5"
+    ],
+    "placesBesideWater": 318.6
+   },
+   {
+    "lat": 25.06633,
+    "lon": 90.02769,
+    "newlyBeside": 4.6,
+    "opens": [
+     "Bajitkhila 1"
+    ],
+    "waits": [
+     "Betmari Ghughurakandi 5"
+    ],
+    "placesBesideWater": 321.4
+   },
+   {
+    "lat": 24.98914,
+    "lon": 89.98633,
+    "newlyBeside": 7.6,
+    "opens": [
+     "Lakshmanpur 7"
+    ],
+    "waits": [
+     "Betmari Ghughurakandi 5"
+    ],
+    "placesBesideWater": 320.8
+   },
+   {
+    "lat": 24.94634,
+    "lon": 89.9594,
+    "newlyBeside": 9.6,
+    "opens": [
+     "Char Pakshimari 5"
+    ],
+    "waits": [
+     "Betmari Ghughurakandi 5"
+    ],
+    "placesBesideWater": 322.7
+   },
+   {
+    "lat": 24.99605,
+    "lon": 89.98444,
+    "newlyBeside": 6.4,
+    "opens": [
+     "Lakshmanpur 2"
+    ],
+    "waits": [
+     "Betmari Ghughurakandi 5"
+    ],
+    "placesBesideWater": 319.5
+   },
+   {
+    "lat": 25.01088,
+    "lon": 90.02856,
+    "newlyBeside": 6.9,
+    "opens": [
+     "Bhatsala 2"
+    ],
+    "waits": [
+     "Bhatsala 5"
+    ],
+    "placesBesideWater": 318.8
+   },
+   {
+    "lat": 24.97996,
+    "lon": 89.96173,
+    "newlyBeside": 5.2,
+    "opens": [
+     "Char Mucharia 13"
+    ],
+    "waits": [
+     "Betmari Ghughurakandi 5"
+    ],
+    "placesBesideWater": 318.3
+   },
+   {
+    "lat": 24.97346,
+    "lon": 89.98269,
+    "newlyBeside": 8.2,
+    "opens": [
+     "Lakshmanpur 18"
+    ],
+    "waits": [
+     "Betmari Ghughurakandi 5"
+    ],
+    "placesBesideWater": 326.2
+   },
+   {
+    "lat": 25.0322,
+    "lon": 90.05161,
+    "newlyBeside": 9.8,
+    "opens": [
+     "Pakuria 5"
+    ],
+    "waits": [
+     "Pakuria 4"
+    ],
+    "placesBesideWater": 327.8
+   },
+   {
+    "lat": 25.03393,
+    "lon": 90.09326,
+    "newlyBeside": 7.4,
+    "opens": [
+     "Dhala 1"
+    ],
+    "waits": [
+     "Betmari Ghughurakandi 5"
+    ],
+    "placesBesideWater": 320.5
+   },
+   {
+    "lat": 25.0112,
+    "lon": 90.12079,
+    "newlyBeside": 7.1,
+    "opens": [
+     "Dhala 9"
+    ],
+    "waits": [
+     "Betmari Ghughurakandi 5"
+    ],
+    "placesBesideWater": 320.3
+   },
+   {
+    "lat": 25.02426,
+    "lon": 90.09224,
+    "newlyBeside": 5.6,
+    "opens": [
+     "Dhala 3"
+    ],
+    "waits": [
+     "Betmari Ghughurakandi 5"
+    ],
+    "placesBesideWater": 318.8
+   },
+   {
+    "lat": 25.00863,
+    "lon": 90.02983,
+    "newlyBeside": 11.1,
+    "opens": [
+     "Bhatsala 2"
+    ],
+    "waits": [
+     "Bhatsala 5"
+    ],
+    "placesBesideWater": 318.8
+   }
+  ]
+ }
+}

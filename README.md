@@ -8,7 +8,7 @@ Nine to One is a planning map for that decision. A programme officer sets how ma
 
 - In rural Bangladesh most drownings of children under five happen in ponds and ditches less than 20 m from home, between 9 am and 1 pm, while caregivers are busy with housework ([Injury Epidemiology, 2021](https://injepijournal.biomedcentral.com/articles/10.1186/s40621-021-00351-9)).
 - Village creches work. In a study where 116,054 children were exposed to the interventions, the risk ratio for creche-only children was 0.34 at age one, 0.09 at two and 0.04 at three ([Alonge et al., 2020](https://link.springer.com/article/10.1186/s40621-020-00245-2)).
-- About 8,000 government centres closed in December 2025 when the project's first phase ended. In July 2026 they were still closed ([The Daily Star](https://www.thedailystar.net/news/bangladesh/news/childrens-drowning-risk-grows-care-centres-remain-shut-4224186)).
+- The first phase of the government's day-care project ended in December 2025 ([Prothom Alo](https://en.prothomalo.com/opinion/op-ed/xc7ej3lqr5)). In July 2026 around 8,000 centres were still closed, waiting for the second phase to be approved ([The Daily Star](https://www.thedailystar.net/news/bangladesh/news/who-launches-drowning-prevention-roadmap-bangladeshs-child-care-swimsafe-programmes-remain-stalled-4231901)).
 - Distance from home is one of the two most common reasons children do not attend ([IJERPH, 2022](https://www.mdpi.com/1660-4601/19/15/9537)).
 
 ## Who decides what
@@ -68,6 +68,10 @@ I compared the satellite layer with 57 ponds and wetlands that OpenStreetMap vol
 | Over 5,000 m² | 14 | 10 |
 
 The small ponds beside houses are the ones it cannot see, so the caregivers' reports matter. The map adds the hand-drawn shapes under 5,000 m². It leaves larger ones to the satellite, because the four biggest were at most 10% wet in its images (`results/satellite-check.json`, `prep/08_satellite_check.py`).
+
+### What one report changes
+
+I placed a single made-up report of an unfenced ditch at 300 random homes with no mapped water nearby. It changed which centres open 18 times (`results/demo.json`, `scripts/demo-numbers.ts`). Most of the time it takes several reports.
 
 ## Run it
 
