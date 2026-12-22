@@ -40,7 +40,7 @@ from PIL import ImageDraw
 mask=Image.new("1",(w,h))
 for u in up: ImageDraw.Draw(mask).polygon([((e-ox)/10,(oy-n)/10) for e,n in (utm(*p) for p in u["ring"])],fill=1)
 H=H&np.array(mask) # draw only inside the upazila; the planning data also uses water just outside it
-im=np.zeros((h,w,4),"uint8"); im[H]=(29,114,128,235); Image.fromarray(im).quantize(4).save("public/data/water.png",optimize=True)
-json.dump([utm_inv(ox,oy),utm_inv(ox+w*10,oy),utm_inv(ox+w*10,oy-h*10),utm_inv(ox,oy-h*10)],open("public/data/water-corners.json","w"))
+im=np.zeros((h,w,4),"uint8"); im[H]=(29,114,128,235); Image.fromarray(im).quantize(4).save("public/data/sherpur/water.png",optimize=True)
+json.dump([utm_inv(ox,oy),utm_inv(ox+w*10,oy),utm_inv(ox+w*10,oy-h*10),utm_inv(ox,oy-h*10)],open("public/data/sherpur/water-corners.json","w"))
 big=sorted((r for r in rows if r[0]>=5000),reverse=True)
 print("large shapes: area m2, share the satellite saw as water, class"); [print(round(r[0]),f"{r[1]/r[2]:.0%}",r[3]) for r in big]

@@ -1,4 +1,4 @@
-"""Combine children, homes and water into public/data/sherpur.json.
+"""Combine children, homes and water into public/data/sherpur/area.json.
 Centres are SIMULATED: the programme's real locations are not public."""
 import json, math, random, numpy as np
 U=json.load(open("data/raw/unions.json")); Bd=json.load(open("data/raw/buildings.json"))
@@ -40,7 +40,7 @@ for o in json.load(open("data/raw/osm_water.json")):
         for (x1,y1),(x2,y2) in zip(q,q[1:]+q[:1]):
             m=max(1,int(math.hypot(x2-x1,y2-y1)//10))
             for i in range(m): wx.append(x1+(x2-x1)*i/m); wy.append(y1+(y2-y1)*i/m)
-json.dump(drawn,open("public/data/ponds.json","w"),separators=(",",":"))
+json.dump(drawn,open("public/data/sherpur/ponds.json","w"),separators=(",",":"))
 grid={}
 for i,(x,y) in enumerate(zip(wx,wy)): grid.setdefault((int(x//NEAR),int(y//NEAR)),[]).append((x,y))
 def near(x,y):
@@ -71,8 +71,8 @@ while len(centres)<178 and tries<20000:
     centres.append([round(X),round(Y),u])
 num={}; out=[]
 for X,Y,u in sorted(centres,key=lambda q:(q[2],-q[1])): num[u]=num.get(u,0)+1; out.append({"id":f"{U[u]['name']} {num[u]}","x":X,"y":Y,"u":u})
-json.dump({"origin":[lon0,lat0],"kx":kx,"ky":ky,"nearMetres":NEAR,"satelliteDates":[str(d) for d in Wt["days"]],"unions":U,"cells":cells,"centres":out},open("public/data/sherpur.json","w"),separators=(",",":"))
+json.dump({"origin":[lon0,lat0],"kx":kx,"ky":ky,"nearMetres":NEAR,"satelliteDates":[str(d) for d in Wt["days"]],"unions":U,"cells":cells,"centres":out},open("public/data/sherpur/area.json","w"),separators=(",",":"))
 # home: lon, lat, index of its 200 m cell (-1 outside), 1 if satellite water within NEAR metres
-json.dump([[round(x,5),round(y,5),cellix.get(k,-1),int(f)] for k,l in homes.items() for f,x,y in l],open("public/data/homes.json","w"),separators=(",",":"))
+json.dump([[round(x,5),round(y,5),cellix.get(k,-1),int(f)] for k,l in homes.items() for f,x,y in l],open("public/data/sherpur/homes.json","w"),separators=(",",":"))
 T=sum(per); print(f"cells {len(cells)} (no mapped building in {nob}), children 1-4: {T:.0f}, beside water: {sum(raw):.0f} ({100*sum(raw)/T:.1f}%)")
 print(f"satellite water px {len(wl)}, hand-drawn waters {len(drawn)}, centres {len(out)}, homes {len(Bd)}"); print("census 2022 check: 563865*9.97% =",round(563865*.0997),"under 5; x4/5 =",round(563865*.0997*.8))
