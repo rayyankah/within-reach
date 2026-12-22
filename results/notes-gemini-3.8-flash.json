@@ -1,0 +1,74 @@
+[
+ {
+  "i": 0,
+  "ok": false,
+  "ms": 5094,
+  "bad": [
+   "AI service error 503"
+  ],
+  "got": null
+ },
+ {
+  "i": 1,
+  "ok": false,
+  "ms": 5209,
+  "bad": [
+   "AI service error 503"
+  ],
+  "got": null
+ },
+ {
+  "i": 2,
+  "ok": false,
+  "ms": 3773,
+  "bad": [
+   "AI service error 503"
+  ],
+  "got": null
+ },
+ {
+  "i": 3,
+  "ok": false,
+  "ms": 1596,
+  "bad": [
+   "AI service error 503"
+  ],
+  "got": null
+ },
+ {
+  "i": 4,
+  "ok": false,
+  "ms": 23163,
+  "bad": [
+   "AI service error 503"
+  ],
+  "got": null
+ },
+ {
+  "i": 5,
+  "ok": false,
+  "ms": 3887,
+  "bad": [
+   "AI service error 503"
+  ],
+  "got": null
+ },
+ {
+  "i": 6,
+  "ok": false,
+  "ms": 4499,
+  "bad": [
+   "AI service error 503"
+  ],
+  "got": null
+ },
+ {
+  "i": 7,
+  "ok": false,
+  "ms": 2942,
+  "bad": [
+   "AI service error 503"
+  ],
+  "got": null
+ }
+]

@@ -1,0 +1,74 @@
+[
+ {
+  "i": 0,
+  "ok": false,
+  "ms": 19175,
+  "bad": [
+   "AI service error 503"
+  ],
+  "got": null
+ },
+ {
+  "i": 1,
+  "ok": false,
+  "ms": 16622,
+  "bad": [
+   "AI service error 503"
+  ],
+  "got": null
+ },
+ {
+  "i": 2,
+  "ok": false,
+  "ms": 16222,
+  "bad": [
+   "AI service error 503"
+  ],
+  "got": null
+ },
+ {
+  "i": 3,
+  "ok": false,
+  "ms": 18427,
+  "bad": [
+   "AI service error 503"
+  ],
+  "got": null
+ },
+ {
+  "i": 4,
+  "ok": false,
+  "ms": 21579,
+  "bad": [
+   "AI service error 503"
+  ],
+  "got": null
+ },
+ {
+  "i": 5,
+  "ok": false,
+  "ms": 17368,
+  "bad": [
+   "AI service error 503"
+  ],
+  "got": null
+ },
+ {
+  "i": 6,
+  "ok": false,
+  "ms": 25003,
+  "bad": [
+   "The operation was aborted due to timeout"
+  ],
+  "got": null
+ },
+ {
+  "i": 7,
+  "ok": false,
+  "ms": 268,
+  "bad": [
+   "The free AI quota is used up for now"
+  ],
+  "got": null
+ }
+]

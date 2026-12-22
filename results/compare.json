@@ -1,0 +1,139 @@
+[
+ {
+  "k": 20,
+  "waterWeight": 3,
+  "rule": "solver",
+  "places": 500,
+  "besideWater": 417,
+  "meanWalk": 254,
+  "value": 967.9,
+  "unions": 7,
+  "ms": 49
+ },
+ {
+  "k": 20,
+  "waterWeight": 3,
+  "rule": "even spread (mean of 200 draws)",
+  "places": 490.7,
+  "besideWater": 134.8,
+  "meanWalk": 217,
+  "value": 570.8,
+  "unions": 14
+ },
+ {
+  "k": 20,
+  "waterWeight": 3,
+  "rule": "busiest first",
+  "places": 500,
+  "besideWater": 273.4,
+  "meanWalk": 193,
+  "value": 795.9,
+  "unions": 6
+ },
+ {
+  "k": 20,
+  "waterWeight": 3,
+  "rule": "solver, max 3 per union",
+  "places": 500,
+  "besideWater": 387,
+  "meanWalk": 235,
+  "value": 944.9,
+  "unions": 9,
+  "ms": 31
+ },
+ {
+  "k": 10,
+  "waterWeight": 3,
+  "rule": "solver",
+  "places": 250,
+  "besideWater": 244.3,
+  "meanWalk": 251,
+  "value": 550.8,
+  "unions": 7,
+  "ms": 23
+ },
+ {
+  "k": 10,
+  "waterWeight": 3,
+  "rule": "even spread (mean of 200 draws)",
+  "places": 245.3,
+  "besideWater": 76.5,
+  "meanWalk": 222,
+  "value": 296.9,
+  "unions": 14
+ },
+ {
+  "k": 10,
+  "waterWeight": 3,
+  "rule": "busiest first",
+  "places": 250,
+  "besideWater": 155.8,
+  "meanWalk": 213,
+  "value": 416.1,
+  "unions": 2
+ },
+ {
+  "k": 40,
+  "waterWeight": 3,
+  "rule": "solver",
+  "places": 1000,
+  "besideWater": 591.5,
+  "meanWalk": 216,
+  "value": 1629.5,
+  "unions": 10,
+  "ms": 119
+ },
+ {
+  "k": 40,
+  "waterWeight": 3,
+  "rule": "even spread (mean of 200 draws)",
+  "places": 981.6,
+  "besideWater": 227.8,
+  "meanWalk": 210,
+  "value": 1092,
+  "unions": 14
+ },
+ {
+  "k": 40,
+  "waterWeight": 3,
+  "rule": "busiest first",
+  "places": 1000,
+  "besideWater": 422.3,
+  "meanWalk": 183,
+  "value": 1417.3,
+  "unions": 7
+ },
+ {
+  "k": 20,
+  "waterWeight": 1,
+  "rule": "solver",
+  "places": 500,
+  "besideWater": 17.4,
+  "meanWalk": 95,
+  "value": 452.3,
+  "unions": 8,
+  "ms": 20
+ },
+ {
+  "k": 20,
+  "waterWeight": 2,
+  "rule": "solver",
+  "places": 500,
+  "besideWater": 399.2,
+  "meanWalk": 236,
+  "value": 671.9,
+  "unions": 8,
+  "ms": 29
+ },
+ {
+  "k": 20,
+  "waterWeight": 5,
+  "rule": "solver",
+  "places": 500,
+  "besideWater": 417,
+  "meanWalk": 254,
+  "value": 1562.7,
+  "unions": 7,
+  "ms": 30
+ }
+]
