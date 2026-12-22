@@ -26,7 +26,21 @@ def utm_inv(E,N):
     lon=(D-(1+2*T1+C1)*D**3/6+(5-2*C1+28*T1-3*C1**2+8*ep+24*T1**2)*D**5/120)/np.cos(p)
     return np.degrees(lon)+87,np.degrees(lat)
 rr,cc=np.nonzero(Wt["hits"]>=2); wl,wa=utm_inv(float(Wt["ox"])+10*cc+5,float(Wt["oy"])-10*rr-5)
-wx=(wl-lon0)*kx; wy=(wa-lat0)*ky
+wx=list((wl-lon0)*kx); wy=list((wa-lat0)*ky)
+# Small ponds that OpenStreetMap volunteers drew by hand: walk along each edge every 10 m.
+# Shapes of 5,000 m2 or more are left to the satellite: the biggest ones are 0 to 10% wet in its images (prep/08).
+SMALL=5000
+drawn=[]
+for o in json.load(open("data/raw/osm_water.json")):
+    for r in o["rings"]:
+        if union_of(sum(p[0] for p in r)/len(r),sum(p[1] for p in r)/len(r))<0: continue
+        q=[((x-lon0)*kx,(y-lat0)*ky) for x,y in r]
+        if abs(sum(q[i][0]*q[(i+1)%len(q)][1]-q[(i+1)%len(q)][0]*q[i][1] for i in range(len(q))))/2>=SMALL: continue
+        drawn.append([[round(x,6),round(y,6)] for x,y in r])
+        for (x1,y1),(x2,y2) in zip(q,q[1:]+q[:1]):
+            m=max(1,int(math.hypot(x2-x1,y2-y1)//10))
+            for i in range(m): wx.append(x1+(x2-x1)*i/m); wy.append(y1+(y2-y1)*i/m)
+json.dump(drawn,open("public/data/ponds.json","w"),separators=(",",":"))
 grid={}
 for i,(x,y) in enumerate(zip(wx,wy)): grid.setdefault((int(x//NEAR),int(y//NEAR)),[]).append((x,y))
 def near(x,y):
@@ -58,9 +72,7 @@ while len(centres)<178 and tries<20000:
 num={}; out=[]
 for X,Y,u in sorted(centres,key=lambda q:(q[2],-q[1])): num[u]=num.get(u,0)+1; out.append({"id":f"{U[u]['name']} {num[u]}","x":X,"y":Y,"u":u})
 json.dump({"origin":[lon0,lat0],"kx":kx,"ky":ky,"nearMetres":NEAR,"satelliteDates":[str(d) for d in Wt["days"]],"unions":U,"cells":cells,"centres":out},open("public/data/sherpur.json","w"),separators=(",",":"))
-inw=[[round(float(x),5),round(float(y),5)] for x,y in zip(wl,wa) if union_of(x,y)>=0]
-json.dump(inw,open("public/data/water.json","w"),separators=(",",":"))
 # home: lon, lat, index of its 200 m cell (-1 outside), 1 if satellite water within NEAR metres
 json.dump([[round(x,5),round(y,5),cellix.get(k,-1),int(f)] for k,l in homes.items() for f,x,y in l],open("public/data/homes.json","w"),separators=(",",":"))
 T=sum(per); print(f"cells {len(cells)} (no mapped building in {nob}), children 1-4: {T:.0f}, beside water: {sum(raw):.0f} ({100*sum(raw)/T:.1f}%)")
-print(f"water px {len(inw)}, centres {len(out)}, homes {len(Bd)}"); print("census 2022 check: 563865*9.97% =",round(563865*.0997),"under 5; x4/5 =",round(563865*.0997*.8))
+print(f"satellite water px {len(wl)}, hand-drawn waters {len(drawn)}, centres {len(out)}, homes {len(Bd)}"); print("census 2022 check: 563865*9.97% =",round(563865*.0997),"under 5; x4/5 =",round(563865*.0997*.8))

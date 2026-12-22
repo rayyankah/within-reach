@@ -1,3 +1,3 @@
-cells 9872 (no mapped building in 2664), children 1-4: 48479, beside water: 2739 (5.7%)
-water px 54454, centres 178, homes 67049
+cells 9872 (no mapped building in 2664), children 1-4: 48479, beside water: 2890 (6.0%)
+satellite water px 99367, hand-drawn waters 43, centres 178, homes 67049
 census 2022 check: 563865*9.97% = 56217 under 5; x4/5 = 44974
