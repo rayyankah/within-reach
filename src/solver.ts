@@ -13,11 +13,13 @@ export interface Options {
   detour: number       // walking distance / straight-line distance
   waterWeight: number  // how much more a place counts for a child beside water
   areaCap: number      // most centres one union may get
+  must?: number[]      // centres the officer has decided to open
+  never?: number[]     // centres the officer has ruled out
 }
 export const DEFAULTS: Options = { k: 20, capacity: 25, maxWalk: 500, detour: 1.25, waterWeight: 3, areaCap: Infinity }
 
 interface Pair { cell: number; near: boolean; walk: number; value: number }
-export interface Problem { cells: Cell[]; centres: Centre[]; pairs: Pair[][]; opt: Options }
+export interface Problem { cells: Cell[]; centres: Centre[]; pairs: Pair[][]; opt: Options; score?: (chosen: number[]) => number; alone?: number[] }
 export interface CentreResult { id: string; places: number; near: number; meanWalk: number; reachable: number; reachableNear: number }
 export interface Plan { chosen: number[]; value: number; places: number; near: number; meanWalk: number; perCentre: CentreResult[] }
 
@@ -27,9 +29,11 @@ export function placeValue(walk: number, near: boolean, o: Options): number {
 }
 
 export function buildProblem(cells: Cell[], centres: Centre[], opt: Options): Problem {
+  const reach = opt.maxWalk / opt.detour + 1
   const pairs = centres.map(c => {
     const out: Pair[] = []
     cells.forEach((h, i) => {
+      if (Math.abs(h.x - c.x) > reach || Math.abs(h.y - c.y) > reach) return // too far, skip the slower check
       const walk = Math.hypot(h.x - c.x, h.y - c.y) * opt.detour
       if (walk > opt.maxWalk) return
       if (h.near > 0) out.push({ cell: i, near: true, walk, value: placeValue(walk, true, opt) })
@@ -84,7 +88,12 @@ export function scorer(p: Problem): (chosen: number[]) => number {
   const ranks: number[][] = p.centres.map(() => [])
   flat.forEach((q, i) => ranks[q.c].push(i))
   const cellOf: Set<number>[] = p.pairs.map(l => new Set(l.map(q => q.cell)))
-  const touch = p.centres.map((_, i) => p.centres.map((_, j) => i !== j && [...cellOf[i]].some(c => cellOf[j].has(c))))
+  const span = 2 * p.opt.maxWalk / p.opt.detour
+  const touch = p.centres.map((a, i) => p.centres.map((b, j) => {
+    if (i === j || Math.hypot(a.x - b.x, a.y - b.y) > span) return false
+    for (const c of cellOf[i]) if (cellOf[j].has(c)) return true
+    return false
+  }))
   const supply = Float64Array.from({ length: p.cells.length * 2 }, (_, i) => (i % 2 ? p.cells[i >> 1].near : p.cells[i >> 1].other))
   const left = new Float64Array(supply.length), room = new Float64Array(p.centres.length)
   const cache = new Map<string, number>()
@@ -122,10 +131,12 @@ function areaOk(p: Problem, chosen: number[], add: number, drop = -1): boolean {
 /** Greedy choice, then swap one centre at a time while the plan improves. */
 export function solve(p: Problem, maxRounds = 6, kicks = 12): Plan {
   const n = p.centres.length, k = Math.min(p.opt.k, n)
-  const score = scorer(p)
-  let chosen: number[] = [], best = 0
-  const bound = p.centres.map((_, i) => score([i])) // a centre alone is its best case
-  const order = bound.map((_, i) => i).sort((a, b) => bound[b] - bound[a] || a - b)
+  // The scores depend on homes and centres only, so they are kept while the budget changes.
+  const score = (p.score ??= scorer(p)), never = new Set(p.opt.never), must = (p.opt.must ?? []).filter(c => !never.has(c)).slice(0, k)
+  const fixed = new Set(must)
+  let chosen: number[] = [...must], best = score(chosen)
+  const bound = (p.alone ??= p.centres.map((_, i) => score([i]))) // a centre alone is its best case
+  const order = bound.map((_, i) => i).filter(i => !never.has(i)).sort((a, b) => bound[b] - bound[a] || a - b)
   while (chosen.length < k) {
     let pick = -1, gain = -1
     for (const c of order) {
@@ -141,6 +152,7 @@ export function solve(p: Problem, maxRounds = 6, kicks = 12): Plan {
     for (let round = 0; round < maxRounds; round++) {
       let improved = false
       for (let s = 0; s < chosen.length; s++) {
+        if (fixed.has(chosen[s])) continue
         const rest = chosen.filter((_, i) => i !== s), base = score(rest)
         let pick = -1, val = best
         for (const c of order) {
@@ -157,11 +169,11 @@ export function solve(p: Problem, maxRounds = 6, kicks = 12): Plan {
   climb()
   // Swapping one centre at a time can get stuck. Replace two at random, climb again, keep the better plan.
   const r = rng(1)
-  for (let t = 0; t < kicks && chosen.length > 1 && n > k; t++) {
+  for (let t = 0; t < kicks && chosen.length > 1 && order.length > k; t++) {
     const keep = chosen, keepBest = best
     for (let j = 0; j < 2; j++) {
-      const s = Math.floor(r() * chosen.length), c = order[Math.floor(r() * n)]
-      if (!chosen.includes(c) && areaOk(p, chosen, c, chosen[s])) chosen = chosen.map((v, i) => (i === s ? c : v))
+      const s = Math.floor(r() * chosen.length), c = order[Math.floor(r() * order.length)]
+      if (!fixed.has(chosen[s]) && !chosen.includes(c) && areaOk(p, chosen, c, chosen[s])) chosen = chosen.map((v, i) => (i === s ? c : v))
     }
     best = score(chosen)
     climb()
@@ -189,4 +201,16 @@ export function evenSpread(p: Problem, seed: number): Plan {
 export function busiestFirst(p: Problem): Plan {
   const reach = p.pairs.map(l => l.reduce((t, q) => t + (q.near ? p.cells[q.cell].near : p.cells[q.cell].other), 0))
   return assign(p, reach.map((_, i) => i).sort((a, b) => reach[b] - reach[a] || a - b).slice(0, p.opt.k))
+}
+
+/** The numbers we chose ourselves, varied: 3 water weights x 3 longest walks. */
+export const VERSIONS = [2, 3, 5].flatMap(waterWeight => [400, 500, 600].map(maxWalk => ({ waterWeight, maxWalk })))
+/**
+ * How much does the plan depend on those choices? Solve again for every version.
+ * Returns, for each centre, in how many of the 9 plans it opens. The app runs one version at a time (src/worker.ts).
+ */
+export function sensitivity(cells: Cell[], centres: Centre[], opt: Options): number[] {
+  const n = new Array(centres.length).fill(0)
+  for (const v of VERSIONS) for (const c of solve(buildProblem(cells, centres, { ...opt, ...v })).chosen) n[c]++
+  return n
 }

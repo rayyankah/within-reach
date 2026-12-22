@@ -1,0 +1,118 @@
+import type { Hazard } from '../server/extract'
+import { record } from './audio'
+import { toXY, unionAt } from './data'
+import { askForPoint, givePoint, map, popup, REACH } from './map'
+import saved from './saved.json'
+import { centres, replan, result, state, type SavedReport } from './state'
+import { $, esc, named, num, say, t, toast } from './ui'
+import type { Key } from './i18n'
+
+const KINDS = ['pond', 'ditch', 'canal', 'river', 'other'] as const
+let recorder: Awaited<ReturnType<typeof record>> | null = null
+let turn = 0 // a closed sheet ignores answers that arrive late
+let opener: HTMLElement | null = null
+
+export function openSheet() { opener = document.activeElement as HTMLElement; $('#sheet').hidden = false; askNote() }
+export function closeSheet() { turn++; recorder?.stop(); recorder = null; $('#sheet').hidden = true; opener?.focus() }
+
+function card(html: string) {
+  $('#sheet').innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="${t('report')}"><button class="x" aria-label="${t('close')}">×</button>${html}</div>`
+  $('#sheet .x').onclick = closeSheet
+  $('#sheet').onkeydown = e => { // keep Tab inside the dialog
+    if (e.key !== 'Tab') return
+    const f = [...document.querySelectorAll<HTMLElement>('#sheet button, #sheet input, #sheet select, #sheet textarea')]
+    const edge = e.shiftKey ? f[0] : f[f.length - 1]
+    if (document.activeElement === edge) { e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus() }
+  }
+}
+
+function askNote(message = '', typed = '') {
+  card(`<h2>${t('report')}</h2>${message ? `<p class="warn" role="alert">${esc(message)}</p>` : navigator.onLine ? '' : `<p class="warn">${t('offline')}</p>`}
+    <button class="mic" id="mic">${t('speak')}</button>
+    <label class="typed">${t('type')}<textarea id="txt" rows="3" maxlength="1500" placeholder="${t('placeholder')}">${esc(typed)}</textarea></label>
+    <div class="row"><button class="primary" id="go">${t('read')}</button><button class="link" id="hand">${t('byHand')}</button></div>
+    <div class="ex"><span>${t('tryOne')}</span>${saved.map((s, i) => `<button data-e="${i}" lang="bn">${esc(s.note)}</button>`).join('')}</div><p class="sub">${t('privacy')}</p>`)
+  $('#mic').focus()
+  $('#hand').onclick = () => check(null, 'hand')
+  $('#go').onclick = () => { const s = $<HTMLTextAreaElement>('#txt').value.trim(); if (s) void send({ text: s }, s) }
+  document.querySelectorAll<HTMLButtonElement>('#sheet [data-e]').forEach(b => { const s = saved[+b.dataset.e!]; b.onclick = () => void send({ text: s.note }, s.note, s.hazard as Hazard) })
+  $('#mic').onclick = async () => {
+    if (recorder) return recorder.stop()
+    const mine = turn
+    try { recorder = await record() } catch { return askNote(say('mic')) }
+    if (mine !== turn) { recorder.stop(); recorder = null; return }
+    $('#mic').textContent = say('stop'); $('#mic').classList.add('on')
+    try { const audio = await recorder.done; recorder = null; if (mine === turn) await send({ audio }, '') }
+    catch { recorder = null; if (mine === turn) askNote(say('noVoice')) }
+  }
+}
+
+async function send(body: object, typed: string, fallback?: Hazard) {
+  const mine = ++turn
+  card(`<h2>${t('report')}</h2><p class="busy" role="status">${t('reading')}</p>`)
+  try {
+    const r = await fetch('/api/report', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(55_000) })
+    const j = await r.json().catch(() => ({ error: `Error ${r.status}` }))
+    if (!r.ok) throw new Error(j.error)
+    if (mine !== turn) return
+    const h: Hazard = j.hazard
+    if (!h.is_report) askNote(say('notReport'), typed); else check(h, 'ai')
+  } catch (e) {
+    if (mine !== turn) return
+    if (fallback) check(fallback, 'saved')
+    else askNote(navigator.onLine ? (e as Error).message : say('offline'), typed)
+  }
+}
+
+/** Show what was understood. Every field can be corrected before it counts. */
+function check(h: Hazard | null, from: 'ai' | 'saved' | 'hand') {
+  const pick = (id: string, now: string, options: [string, Key][]) => `<select id="${id}">${options.map(([v, k]) => `<option value="${v}" ${v === now ? 'selected' : ''}>${t(k)}</option>`).join('')}</select>`
+  card(`<h2>${t(h ? 'check' : 'byHand')}</h2>${h ? `<p class="heard" lang="bn">“${esc(h.heard)}”</p>` : ''}${from === 'saved' ? `<p class="warn">${t('saved')}</p>` : ''}<p class="sub">${t(h ? 'fixIt' : 'byHandLead')}</p>
+    <div class="form"><label for="f1">${t('kind')}</label>${pick('f1', h?.hazard ?? 'pond', KINDS.map(k => [k, k]))}
+    <label for="f2">${t('dist')}</label><span><input id="f2" type="number" inputmode="decimal" min="0" max="2000" step="any" value="${h?.distance_m ?? ''}" placeholder="${t('dontKnow')}"> ${t('metres')}${h && h.distance_m === null && h.distance_words ? `<small lang="bn">“${esc(h.distance_words)}”</small>` : ''}</span>
+    <label for="f3">${t('fence')}</label>${pick('f3', h?.fenced ?? 'unknown', [['unknown', 'dontKnow'], ['no', 'no'], ['yes', 'yes']])}
+    <label for="f4">${t('kids')}</label><input id="f4" type="number" inputmode="numeric" min="0" max="100" step="1" value="${h?.children_nearby ?? ''}" placeholder="${t('dontKnow')}"></div>
+    ${h?.ask_next ? `<p class="next" lang="bn">${esc(h.ask_next)}</p>` : ''}<div class="row"><button class="primary" id="ok">${t('confirm')}</button><button class="link" id="again">${t('again')}</button></div>`)
+  $('#ok').focus(); $('#again').onclick = () => askNote()
+  $('#ok').onclick = () => {
+    const read = (id: string, max: number) => { const v = $<HTMLInputElement>(id).value; return v === '' ? null : Math.min(max, Math.max(0, Number(v))) }
+    const kids = read('#f4', 100), far = read('#f2', 2000), kind = $<HTMLSelectElement>('#f1').value
+    const note = [say(kind as Key), far === null ? '' : `${num(far)} ${say('metres')}`].filter(Boolean).join(', ')
+    void placeReport({ kind, note, fenced: $<HTMLSelectElement>('#f3').value as SavedReport['fenced'], children: kids === null ? null : Math.round(kids) })
+  }
+}
+
+async function placeReport(r: Omit<SavedReport, 'x' | 'y' | 'id'>) {
+  $('#sheet').hidden = true
+  if (map.getZoom() < 13.5) map.easeTo({ zoom: 13.5 })
+  toast(say('tap'), true)
+  $('#here').onclick = () => navigator.geolocation?.getCurrentPosition(
+    p => { const { longitude: lon, latitude: lat } = p.coords; if (unionAt(lon, lat)) givePoint([lon, lat]); else toast(say('noHere'), true) },
+    () => toast(say('noHere'), true), { timeout: 10_000 })
+  let at = await askForPoint()
+  while (at && !unionAt(...at)) { toast(say('outside'), true); at = await askForPoint() }
+  if (!at) return toast('')
+  const p = toXY(...at)
+  await addReports([{ ...r, ...p, id: Date.now() }], p)
+}
+
+const names = (ids: string[]) => ids.map(named).join(', ')
+/** Add reports, plan again, and say in words what changed. */
+export async function addReports(list: SavedReport[], at: { x: number; y: number }): Promise<string> {
+  const before = result!, list0 = centres(), was = before.plan.chosen.map(i => list0[i].id)
+  const nearest = list0.map((c, i) => ({ i, d: Math.hypot(c.x - at.x, c.y - at.y) })).filter(c => c.d <= REACH).sort((a, b) => a.d - b.d)[0]
+  state.reports = [...state.reports, ...list]
+  const after = await replan(), now = after.plan.chosen.map(i => list0[i].id)
+  const opened = now.filter(c => !was.includes(c)), waits = was.filter(c => !now.includes(c))
+  if (list.every(r => r.fenced === 'yes')) { toast(say('fencedAdded')); return say('fencedAdded') }
+  const effect = opened.length ? say('changed', { a: names(opened), b: names(waits) }) : nearest ? say('same', { c: named(list0[nearest.i].id), x: before.ranks[nearest.i], y: after.ranks[nearest.i] }) : say('noCentre')
+  const words = `${say('added', { n: Math.round(after.nearChildren - before.nearChildren) })} ${effect}`
+  toast(words)
+  return words
+}
+export function showReport(id: number) {
+  const r = state.reports.find(q => q.id === id); if (!r) return
+  const fence = r.fenced === 'unknown' ? t('dontKnow') : t(r.fenced)
+  popup(r.x, r.y, `<b>${t('legReport')}</b>${r.example ? `<p>${t('exampleTag')}</p>` : `<p>${esc(r.note)}</p>`}<p>${t('fence')}: ${fence}. ${t('kids')}: ${r.children === null ? t('dontKnow') : num(r.children)}.</p><div class="row"><button id="rm">${t('remove')}</button></div>`,
+    el => { el.querySelector<HTMLButtonElement>('#rm')!.onclick = () => { state.reports = state.reports.filter(q => q.id !== id); el.remove(); void replan() } })
+}

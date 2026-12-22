@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { assign, buildProblem, busiestFirst, DEFAULTS, evenSpread, rng, scorer, solve, type Cell, type Centre } from '../src/solver'
+import { assign, buildProblem, busiestFirst, DEFAULTS, evenSpread, rng, scorer, sensitivity, solve, type Cell, type Centre } from '../src/solver'
 
 function random(seed: number, nCells = 40, nCentres = 9, k = 3, extra = {}) {
   const r = rng(seed)
@@ -60,5 +60,19 @@ describe('solver', () => {
       expect(plan.value).toBeGreaterThanOrEqual(busiestFirst(p).value - 1e-6)
       expect(plan.value).toBeGreaterThanOrEqual(evenSpread(p, s).value - 1e-6)
     }
+  })
+  it('always opens what the officer requires and never what they rule out', () => {
+    for (let s = 1; s <= 20; s++) {
+      const p = random(s, 60, 15, 5, { must: [3, 7], never: [1, 2, 7] }), c = solve(p).chosen
+      expect(c).toContain(3); expect(c).not.toContain(1); expect(c).not.toContain(2); expect(c).not.toContain(7); expect(c).toHaveLength(5)
+    }
+  })
+  it('gives the same plan when scores are reused for a new budget', () => {
+    const p = random(4, 80, 20, 3); solve(p); p.opt.k = 8
+    expect(solve(p).value).toBeCloseTo(solve(random(4, 80, 20, 8)).value, 6)
+  })
+  it('counts in how many of nine versions each centre opens', () => {
+    const p = random(6, 60, 12, 4), n = sensitivity(p.cells, p.centres, p.opt)
+    expect(n.reduce((a, b) => a + b, 0)).toBe(36); expect(Math.max(...n)).toBeLessThanOrEqual(9)
   })
 })

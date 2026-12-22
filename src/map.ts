@@ -1,0 +1,132 @@
+import * as maplibregl from 'maplibre-gl'
+import type { GeoJSON } from 'geojson'
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
+import { drawnPonds, homePoints, toLngLat, unions, waterCorners, type LngLat } from './data'
+import { centres, result, state } from './state'
+import { DEFAULTS } from './solver'
+import { place } from './i18n'
+
+maplibregl.setWorkerUrl(workerUrl)
+export const REACH = DEFAULTS.maxWalk / DEFAULTS.detour // straight-line metres
+const points = (list: LngLat[], props: (i: number) => object = () => ({})) => ({
+  type: 'FeatureCollection' as const,
+  features: list.map((coordinates, i) => ({ type: 'Feature' as const, properties: props(i), geometry: { type: 'Point' as const, coordinates } })),
+})
+const areas = (rings: LngLat[][]) => ({
+  type: 'FeatureCollection' as const,
+  features: rings.map(r => ({ type: 'Feature' as const, properties: {}, geometry: { type: 'Polygon' as const, coordinates: [[...r, r[0]]] } })),
+})
+const circle = (x: number, y: number, r: number) => Array.from({ length: 48 }, (_, a) => toLngLat(x + r * Math.cos((a * Math.PI) / 24), y + r * Math.sin((a * Math.PI) / 24)))
+
+export const map = new maplibregl.Map({
+  container: 'map', attributionControl: false, minZoom: 8.5, maxZoom: 17, center: [90.01, 25], zoom: 10.5, dragRotate: false, pitchWithRotate: false,
+  style: { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#dfe8dc' } }] },
+})
+map.touchZoomRotate.disableRotation()
+map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Homes: Microsoft (ODbL). Hand-drawn water: © OpenStreetMap contributors, via Overture (ODbL). Children: WorldPop 2025 (CC BY 4.0). Unions: geoBoundaries, BBS, OCHA (CC BY 3.0 IGO). Water: contains modified Copernicus Sentinel data 2025-26.' }))
+map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
+
+/** Closed and open doors, drawn once as map icons. */
+function door(open: boolean): ImageData {
+  const c = document.createElement('canvas'); c.width = 52; c.height = 64
+  const g = c.getContext('2d')!
+  g.beginPath(); g.moveTo(8, 58); g.lineTo(8, 26); g.arc(26, 26, 18, Math.PI, 0); g.lineTo(44, 58); g.closePath()
+  g.fillStyle = open ? '#c8371f' : '#f6f8f3'; g.fill(); g.lineWidth = 5; g.strokeStyle = open ? '#fff' : '#5d7470'; g.stroke()
+  g.beginPath()
+  if (open) { g.moveTo(17, 58); g.lineTo(17, 28); g.lineTo(32, 20); g.lineTo(32, 58); g.closePath(); g.fillStyle = '#ffd98a' }
+  else { g.arc(35, 42, 3, 0, 7); g.fillStyle = '#5d7470' }
+  g.fill()
+  return g.getImageData(0, 0, 52, 64)
+}
+
+const bounds = unions.flatMap(u => u.ring).reduce((b, p) => b.extend(p), new maplibregl.LngLatBounds())
+export const showAll = (duration = 900) => map.fitBounds(bounds, { padding: 24, duration })
+/** Keep the spot above the tour card while the tour is open. */
+export const flyTo = (x: number, y: number, zoom = 14.4) => map.flyTo({ center: toLngLat(x, y), zoom, offset: [0, document.querySelector<HTMLElement>('#tour')?.hidden ? 0 : -map.getContainer().clientHeight * 0.18] })
+
+/** All homes as one picture for the wide view: 67,000 separate points take seconds to appear on a slow laptop. */
+function homesPicture() {
+  const w = bounds.getWest(), n = bounds.getNorth(), dx = bounds.getEast() - w, dy = n - bounds.getSouth()
+  const c = document.createElement('canvas'); c.width = 1100; c.height = Math.round((1100 * dy) / (dx * Math.cos((25 * Math.PI) / 180)))
+  const g = c.getContext('2d')!; g.fillStyle = 'rgba(141,138,109,.6)'
+  for (const [lon, lat] of homePoints) g.fillRect(((lon - w) / dx) * c.width - 1, ((n - lat) / dy) * c.height - 1, 2, 2)
+  const e = bounds.getEast(), s = bounds.getSouth()
+  return { url: c.toDataURL(), coordinates: [[w, n], [e, n], [e, s], [w, s]] as [LngLat, LngLat, LngLat, LngLat] }
+}
+
+const openDoors = () => {
+  const on = new Set(result?.plan.chosen)
+  return points(centres().map(c => toLngLat(c.x, c.y)), i => ({ i, open: on.has(i) ? 1 : 0 }))
+}
+const reachRings = () => areas((result?.plan.chosen ?? []).map(i => circle(centres()[i].x, centres()[i].y, REACH)))
+const reportDots = () => points(state.reports.map(r => toLngLat(r.x, r.y)), i => ({ id: state.reports[i].id }))
+
+let ready = false
+export function drawPlan() {
+  if (!ready) return
+  for (const [id, data] of [['centres', openDoors()], ['reach', reachRings()], ['reports', reportDots()]] as const) (map.getSource(id) as maplibregl.GeoJSONSource).setData(data)
+}
+const labels = unions.map(u => {
+  const el = document.createElement('div'); el.className = 'union'
+  new maplibregl.Marker({ element: el }).setLngLat(u.c).addTo(map)
+  return { el, name: u.name }
+})
+export const drawLabels = () => labels.forEach(l => { l.el.textContent = place(l.name, state.lang) })
+
+let pop: maplibregl.Popup | null = null
+export function popup(x: number, y: number, html: string, wire?: (el: HTMLElement) => void) {
+  pop?.remove()
+  pop = new maplibregl.Popup({ offset: 18, maxWidth: '280px', focusAfterOpen: false }).setLngLat(toLngLat(x, y)).setHTML(html).addTo(map)
+  wire?.(pop.getElement())
+}
+export const closePopup = () => pop?.remove()
+
+/** Wait for one tap on the map. Resolves null if cancelled. */
+let finish: ((p: LngLat | null) => void) | null = null
+export function askForPoint(): Promise<LngLat | null> {
+  finish?.(null); closePopup(); map.getCanvas().style.cursor = 'crosshair'
+  return new Promise(ok => { finish = p => { finish = null; map.getCanvas().style.cursor = ''; ok(p) } })
+}
+export const givePoint = (p: LngLat | null) => finish?.(p)
+export const isPlacing = () => finish !== null
+
+export function startMap(on: { centre: (i: number) => void; report: (id: number) => void }) {
+  const far = () => document.body.classList.toggle('far', map.getZoom() < 10.3)
+  map.on('zoom', far)
+  map.on('load', () => {
+    map.addImage('open', door(true), { pixelRatio: 2 }); map.addImage('closed', door(false), { pixelRatio: 2 })
+    const add = (id: string, data: GeoJSON, extra = {}) => map.addSource(id, { type: 'geojson', data, ...extra })
+    add('unions', areas(unions.map(u => u.ring)))
+    map.addSource('water', { type: 'image', url: '/data/water.png', coordinates: waterCorners })
+    add('ponds', areas(drawnPonds)); map.addSource('homes-far', { type: 'image', ...homesPicture() })
+    add('reach', reachRings()); add('centres', openDoors()); add('reports', reportDots())
+    const grow = (...stops: number[]): any => ['interpolate', ['exponential', 2], ['zoom'], ...stops]
+    map.addLayer({ id: 'land', type: 'fill', source: 'unions', paint: { 'fill-color': '#f1f5ec' } })
+    map.addLayer({ id: 'water', type: 'raster', source: 'water', paint: { 'raster-resampling': 'nearest', 'raster-fade-duration': 0 } })
+    map.addLayer({ id: 'ponds', type: 'fill', source: 'ponds', paint: { 'fill-color': '#1d7280' } })
+    map.addLayer({ id: 'homes-far', type: 'raster', source: 'homes-far', maxzoom: 12.5, paint: { 'raster-fade-duration': 0 } })
+    map.addLayer({ id: 'reach', type: 'fill', source: 'reach', paint: { 'fill-color': '#ffbf47', 'fill-opacity': 0.38 } })
+    map.addLayer({ id: 'borders', type: 'line', source: 'unions', paint: { 'line-color': '#5d7470', 'line-width': 1, 'line-dasharray': [3, 2] } })
+    map.addLayer({ id: 'closed', type: 'symbol', source: 'centres', filter: ['==', ['get', 'open'], 0], layout: { 'icon-image': 'closed', 'icon-size': grow(10, 0.34, 13, 0.7, 16, 1.1), 'icon-allow-overlap': true } })
+    map.addLayer({ id: 'reports', type: 'circle', source: 'reports', paint: { 'circle-color': '#fff', 'circle-stroke-color': '#0b4d5a', 'circle-stroke-width': 4, 'circle-radius': 6 } })
+    map.addLayer({ id: 'open', type: 'symbol', source: 'centres', filter: ['==', ['get', 'open'], 1], layout: { 'icon-image': 'open', 'icon-size': grow(10, 0.7, 13, 1.1, 16, 1.5), 'icon-allow-overlap': true, 'icon-anchor': 'bottom' } })
+    const nearHomes = () => {
+      if (map.getZoom() < 11.5) return
+      map.off('zoom', nearHomes)
+      add('homes', points(homePoints), { maxzoom: 13, buffer: 4, tolerance: 0 })
+      map.addLayer({ id: 'homes', type: 'circle', source: 'homes', minzoom: 12.5, paint: { 'circle-color': '#8d8a6d', 'circle-radius': grow(12, 0.9, 13, 1.1, 17, 5), 'circle-opacity': 0.75 } }, 'reach')
+    }
+    map.on('zoom', nearHomes)
+    document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show')
+    ready = true; showAll(0); far(); drawPlan()
+  })
+  map.on('click', e => {
+    if (finish) return givePoint([e.lngLat.lng, e.lngLat.lat])
+    const hit = ready ? map.queryRenderedFeatures(e.point, { layers: ['open', 'reports', 'closed'] })[0] : null
+    if (hit) hit.layer.id === 'reports' ? on.report(hit.properties.id) : on.centre(hit.properties.i)
+  })
+  for (const l of ['open', 'closed', 'reports']) {
+    map.on('mouseenter', l, () => { if (!finish) map.getCanvas().style.cursor = 'pointer' })
+    map.on('mouseleave', l, () => { if (!finish) map.getCanvas().style.cursor = '' })
+  }
+}

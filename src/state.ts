@@ -1,0 +1,53 @@
+import { cells, demoCentres, homes, nearMetres } from './data'
+import { DEFAULTS, type Centre, type Options } from './solver'
+import type { Report } from './reports'
+import type { Lang } from './i18n'
+import type { Answer, Ask, Even, Firmness, Setup } from './worker'
+
+export interface SavedReport extends Report { id: number; kind: string | null; note: string; example?: boolean }
+interface Stored { k: number; fair: boolean; must: string[]; never: string[]; reports: SavedReport[]; own: Centre[] | null; lang: Lang }
+
+const KEY = 'nine-to-one/1'
+const fresh = (): Stored => ({ k: 20, fair: true, must: [], never: [], reports: [], own: null, lang: 'en' })
+function restore(): Stored {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) ?? 'null')
+    return s && Array.isArray(s.reports) && Array.isArray(s.must) && Array.isArray(s.never) ? { ...fresh(), ...s } : fresh()
+  } catch { return fresh() }
+}
+export const state: Stored = restore()
+export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)) } catch { /* private mode: keep working without saving */ } }
+
+export const centres = () => state.own ?? demoCentres
+export const unionLimit = () => Math.max(2, Math.ceil(state.k * 0.15))
+export const maxBudget = () => Math.min(60, centres().length)
+
+export let result: Answer | null = null
+export let even = { near: 0, walk: 0 } // average of 200 random even spreads
+export let firm: number[] | null = null
+let listener: (what: 'plan' | 'even' | 'firm') => void = () => {}
+export const onResult = (f: typeof listener) => { listener = f }
+
+const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
+worker.postMessage({ type: 'setup', cells, homes, radius: nearMetres } satisfies Setup)
+let id = 0
+let waiting: ((a: Answer) => void)[] = []
+worker.onmessage = ({ data }: MessageEvent<Answer | Even | Firmness>) => {
+  if (data.id !== id) return
+  if (data.type === 'even') { even = data; listener('even'); return }
+  if (data.type === 'firm') { firm = data.counts; listener('firm'); return }
+  result = data; firm = null
+  listener('plan')
+  const done = waiting; waiting = []
+  done.forEach(ok => ok(data))
+}
+
+/** Ask for a new plan. If a newer request overtakes this one, both resolve with the newer plan. */
+export function replan(): Promise<Answer> {
+  save()
+  const list = centres(), index = new Map(list.map((c, i) => [c.id, i])), pick = (ids: string[]) => ids.flatMap(n => index.get(n) ?? [])
+  const opt: Options = { ...DEFAULTS, k: Math.min(state.k, list.length), areaCap: state.fair ? unionLimit() : 1e9, must: pick(state.must), never: pick(state.never) }
+  const reports = state.reports.map(({ x, y, fenced, children }) => ({ x, y, fenced, children }))
+  worker.postMessage({ type: 'plan', id: ++id, version: JSON.stringify([reports, list]), centres: list, reports, opt } satisfies Ask)
+  return new Promise(ok => { waiting.push(ok) })
+}
