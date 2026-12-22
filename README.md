@@ -65,11 +65,11 @@ An exact solver (HiGHS) proves the best score any plan could reach under the sam
 
 ### How well the AI reads notes
 
-I wrote 30 notes in ten languages before running the current prompt on any of them, and did not change it afterwards: English, Spanish, French, Portuguese, Vietnamese, Swahili, Hindi, Indonesian, Arabic and Tagalog. It read 29 of the 30 fully right. The mistake was a Tagalog stream recorded as a pond (`results/languages.json`). Google's service was busy for three of the notes, and those answers come from asking again.
+The test has 30 notes in ten languages. The notes and their answers were fixed before the current prompt read any of them, and I did not change the prompt afterwards: English, Spanish, French, Portuguese, Vietnamese, Swahili, Hindi, Indonesian, Arabic and Tagalog. It read 29 of the 30 fully right. The mistake was a Tagalog stream recorded as a pond (`results/languages.json`). Google's service was busy for three of the notes, and those answers come from asking again.
 
 Another 30 notes, mostly Bangla, scored 25 with an older prompt and 26 with this one. I had seen their results before I changed the prompt, so they are a check that nothing broke, not a clean test (`results/heldout.json`, `results/heldout-again.json`).
 
-I wrote all the notes myself, with short sentences. Recordings of real people are not tested yet. This is why a person checks every note before it reaches the map.
+The notes are short and were written for this test. Recordings of real people are not tested yet. This is why a person checks every note before it reaches the map.
 
 ### How much water the satellite misses
 
