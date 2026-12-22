@@ -69,7 +69,7 @@ async function ask(q: string, kept?: Step[]) {
       turn.querySelectorAll<HTMLButtonElement>('[data-morning]').forEach(b => { b.onclick = askDo.morning })
       turn.querySelectorAll<HTMLButtonElement>('[data-k]').forEach(b => { b.onclick = () => { state.k = +b.dataset.k!; void replan().then(() => ama(say('askSet', { n: state.k }))) } })
     }
-  } catch (e) { steps.innerHTML = ''; turn.insertAdjacentHTML('beforeend', `<p class="warn">${esc(navigator.onLine ? (e as Error).message : say('offline'))}</p>`) }
+  } catch (e) { steps.innerHTML = ''; turn.insertAdjacentHTML('beforeend', `<p class="warn">${esc(navigator.onLine ? (/busy|quota/.test((e as Error).message) ? `${(e as Error).message} ${say('askMean')}` : (e as Error).message) : say('offline'))}</p>`) }
   busy = false; chips(); down()
 }
 

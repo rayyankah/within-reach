@@ -16,11 +16,19 @@ export async function call<T>({ prompt, parts, schema, timeout }: Call, key: str
   return JSON.parse(out)
 }
 
-/** Try the main model, then the backup if the first is overloaded, slow or out of quota. */
-export async function withBackup<T>(run: (model: string) => Promise<T>): Promise<{ out: T; model: string }> {
+const BUSY = /AI service error 5/, SWITCH = /quota|AI service error 5|timeout/i
+/** Try the main model, then the backup, then the main one once more if both only said they were busy. */
+export async function withBackup<T>(run: (model: string) => Promise<T>, pause = 1200): Promise<{ out: T; model: string }> {
   try { return { out: await run(MODEL), model: MODEL } }
-  catch (e) {
-    if (!/quota|AI service error 5|timeout/i.test(String(e))) throw e
-    return { out: await run(BACKUP), model: BACKUP }
+  catch (first) {
+    if (!SWITCH.test(String(first))) throw first
+    try { return { out: await run(BACKUP), model: BACKUP } }
+    catch (second) {
+      if (!BUSY.test(String(first)) || !BUSY.test(String(second))) throw plain(second)
+      await new Promise(r => setTimeout(r, pause))
+      try { return { out: await run(MODEL), model: MODEL } } catch (third) { throw plain(third) }
+    }
   }
 }
+/** What a visitor should read instead of an error code. */
+const plain = (e: unknown) => (/AI service error 5|timeout/i.test(String(e)) ? new Error('Google\u2019s AI is busy right now. Please try again in a moment.') : e)

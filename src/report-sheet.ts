@@ -106,7 +106,7 @@ export async function addReports(list: SavedReport[], at: { x: number; y: number
   const opened = now.filter(c => !was.includes(c)), waits = was.filter(c => !now.includes(c))
   if (list.every(r => r.fenced === 'yes')) { toast(''); ama(say('fencedAdded')); return say('fencedAdded') }
   const effect = opened.length ? say('changed', { a: names(opened), b: names(waits) }) : nearest ? say('same', { c: list0[nearest.i].id, x: before.ranks[nearest.i], y: after.ranks[nearest.i] }) : say('noCentre')
-  const words = `${say('added', { n: Math.round(after.nearChildren - before.nearChildren) })} ${effect}`
+  const more = Math.round(after.nearChildren - before.nearChildren), words = `${say(more > 1 ? 'added' : more === 1 ? 'added1' : 'added0', { n: more })} ${effect}`
   list.forEach((r, n) => ring(r.x, r.y, 'blue', n * 90))
   for (const c of opened) { const o = list0.find(q => q.id === c)!; ring(o.x, o.y, 'gold', 900) }
   play(opened.length ? 'good' : 'tap'); toast(''); ama(words, opened.length ? 'glad' : 'calm')

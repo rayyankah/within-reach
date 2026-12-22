@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cleanSteps, type Asked, type Question } from '../server/ask'
+import { BACKUP, MODEL, withBackup } from '../server/gemini'
 import { cleanLook, SEEN } from '../server/look'
 import { ADVICE } from '../src/advice'
 import { fromLink, toLink } from '../src/link'
@@ -21,6 +22,19 @@ describe('questions', () => {
     expect(steps([], 'This saves 40 children.').reply).toBeNull()
     expect(steps([], 'I can help with this plan.').reply).toBe('I can help with this plan.')
   })
+})
+
+describe('a busy AI service', () => {
+  const says = (...answers: string[]) => { const used: string[] = []; return { used, run: async (m: string) => { used.push(m); const a = answers[used.length - 1]; if (a !== 'ok') throw new Error(a); return a } } }
+  it('tries the backup, then the first model again', async () => {
+    const q = says('AI service error 503', 'AI service error 503', 'ok')
+    expect((await withBackup(q.run, 0)).model).toBe(MODEL); expect(q.used).toEqual([MODEL, BACKUP, MODEL])
+  })
+  it('ends with a sentence a person can use, not a code', async () => {
+    const q = says('AI service error 503', 'AI service error 500', 'AI service error 503')
+    await expect(withBackup(q.run, 0)).rejects.toThrow(/busy right now/); expect(q.used.length).toBe(3)
+  })
+  it('does not retry a request that is wrong', async () => { const q = says('AI service error 400'); await expect(withBackup(q.run, 0)).rejects.toThrow('400'); expect(q.used.length).toBe(1) })
 })
 
 describe('photos', () => {

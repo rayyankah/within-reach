@@ -23,13 +23,23 @@ There is good evidence that centres like these work. In a study in rural Banglad
 | Step | Done by |
 |---|---|
 | Turn a spoken or typed note into a record of the water | AI (Gemini) |
-| Check that record and mark the place | The person reporting |
+| Mark open water in a photo | AI (Gemini) |
+| Turn a question into steps the planner can run | AI (Gemini) |
+| Check the record and mark the place | The person reporting |
+| Say what to do about each kind of water | Fixed text, no AI |
 | Choose sites and hand out places | Fixed rules, no AI |
 | Approve the plan | The programme officer |
 
-## What the app does
+## Five stops
 
-- Moves the plan as you change the budget, and gives a reason for every site it opens.
+1. **Your turn.** You have money for five centres. Tap five doors, see how many places go to children beside water, then compare your five with an even spread and with the plan.
+2. **The plan.** Move the budget and the plan moves with it, with a reason for every site it opens.
+3. **One morning.** Watch 9:00 to 13:00 with the plan, with an even spread, or with no centres. Gold lights are children from beside the water walking to an open door. Red lights are children beside mapped water with no place. It is a drawing of the plan, not a record of real children.
+4. **Mark water.** Say it, type it or show a photo. A person checks every report, and the plan is worked out again.
+5. **Ask.** Type a question in any language, such as "Is 30 much better than 20?". AI turns it into steps from a fixed list, and the planner supplies every number. A reply from the AI that contains a digit is thrown away.
+
+It also:
+
 - Marks each choice as firm or close. It solves the plan again with nine mixes of the numbers I chose myself, and counts how often each site still opens. Close calls are the ones to visit first.
 - Lets the officer overrule it: always open a site, or leave one out.
 - Reads a note in the speaker's language and shows what it understood in English. Every field can be corrected before it counts. You can also fill the form in by hand, without AI.
@@ -90,6 +100,10 @@ The small ponds beside houses are the ones it cannot see, so people's reports ma
 
 In Sherpur Sadar I placed a single made-up report of an unfenced ditch at 300 random homes with no mapped water nearby. It changed which sites open 18 times (`results/demo.json`). Most of the time it takes several reports.
 
+### How well it understands questions
+
+The test has 20 short questions written for it, mostly in English, with a few in other languages and a few that are off topic or try to trick it. All 20 became the right steps (`results/ask-test.json`). The photo reader has only been tried on a drawing so far, not on real photos.
+
 ## Run it
 
 ```
@@ -99,7 +113,7 @@ npm run dev
 npm test
 ```
 
-The map and planner work without a key. Only new notes need one; the on-screen examples have saved answers.
+The map and planner work without a key. New notes, photos and typed questions need one. The on-screen examples and suggested questions do not.
 
 ## Data
 
@@ -132,6 +146,6 @@ Raw files are not in the repository.
 
 ## Privacy
 
-Notes go to Google Gemini to be read. The app asks people not to say names. Reports and choices are saved in the browser on that device, not on a server, and can be cleared there. Child numbers are shown per site, never per home.
+Notes, photos and typed questions go to Google Gemini to be read, and a question is sent together with the names of the sites. The app asks people not to say names and to keep people out of photos. Photos are redrawn smaller first, which removes the location a phone stores in them. A shared plan link holds the plan, your decisions and the marked water, but not the notes. Reports and choices are saved in the browser on that device, not on a server, and can be cleared there. Child numbers are shown per site, never per home.
 
 Built with help from AI coding tools. Code: MIT.
