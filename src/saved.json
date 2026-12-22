@@ -1,0 +1,53 @@
+[
+ {
+  "note": "আমাদের কেন্দ্রের পাশে মণ্ডল বাড়ির পিছনে একটা ডোবা আছে, কোনো বেড়া নাই। ঘর থেকে দশ হাত দূরে।",
+  "hazard": {
+   "is_report": true,
+   "hazard": "ditch",
+   "distance_m": 4.5,
+   "distance_words": "দশ হাত",
+   "fenced": "no",
+   "children_nearby": null,
+   "place_words": "মণ্ডল বাড়ির পিছনে",
+   "heard": "আমাদের কেন্দ্রের পাশে মণ্ডল বাড়ির পিছনে একটা ডোবা আছে, কোনো বেড়া নাই। ঘর থেকে দশ হাত দূরে।",
+   "summary_en": "There is an unfenced ditch behind a home near the center, located 4.5 meters away.",
+   "summary_bn": "আমাদের কেন্দ্রের পাশে একটি বাড়ির পিছনে একটি ডোবা আছে যা বেড়া দেওয়া নেই এবং এটি ঘর থেকে ৪.৫ মিটার দূরে অবস্থিত।",
+   "ask_next": "সেখানে কতজন ছোট শিশু আছে?"
+  },
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "note": "নদীর পাড়ে আমাগো বাড়ি, পঞ্চাশ ফুট হইব। কুনু বেড়া নাই, পোলাপান চাইরজন।",
+  "hazard": {
+   "is_report": true,
+   "hazard": "river",
+   "distance_m": 15,
+   "distance_words": "পঞ্চাশ ফুট",
+   "fenced": "no",
+   "children_nearby": 4,
+   "place_words": "নদীর পাড়ে",
+   "heard": "নদীর পাড়ে আমাগো বাড়ি, পঞ্চাশ ফুট হইব। কুনু বেড়া নাই, পোলাপান চাইরজন।",
+   "summary_en": "The home is located 15 meters from the river, there is no fence, and there are four children nearby.",
+   "summary_bn": "বাড়িটি নদীর পাড় থেকে ১৫ মিটার দূরে অবস্থিত, কোনো বেড়া নেই এবং সেখানে চারজন শিশু আছে।",
+   "ask_next": null
+  },
+  "model": "gemini-3.1-flash-lite"
+ },
+ {
+  "note": "স্কুলের পাশে বড় পুকুর। চারদিকে বাঁশের বেড়া দেওয়া। ৩০ মিটার দূরে।",
+  "hazard": {
+   "is_report": true,
+   "hazard": "pond",
+   "distance_m": 30,
+   "distance_words": null,
+   "fenced": "yes",
+   "children_nearby": null,
+   "place_words": "স্কুলের পাশে",
+   "heard": "স্কুলের পাশে বড় পুকুর। চারদিকে বাঁশের বেড়া দেওয়া। ৩০ মিটার দূরে।",
+   "summary_en": "There is a large pond next to the school, which is fenced and located 30 meters away.",
+   "summary_bn": "স্কুলের পাশে একটি বড় পুকুর আছে যা বেড়া দেওয়া এবং ৩০ মিটার দূরে অবস্থিত।",
+   "ask_next": "স্কুলের আশেপাশে কতজন ছোট শিশু আছে?"
+  },
+  "model": "gemini-3.1-flash-lite"
+ }
+]

@@ -1,4 +1,5 @@
-"""Microsoft building footprints inside Bajitkhila -> [lon, lat, area_m2]."""
+"""Microsoft building footprints inside Sherpur Sadar -> [lon, lat, area_m2].
+The source files split at 90.00 E, which runs through the upazila, so both sides are needed."""
 import gzip, re, json, math
 f=json.load(open("data/raw/upazila.geojson")); g=f["geometry"]
 ring=(g["coordinates"] if g["type"]=="Polygon" else g["coordinates"][0])[0]
@@ -12,7 +13,7 @@ def inside(x,y):
     return c
 first=re.compile(rb'\[\[\[?\s*([\d.]+),\s*([\d.]+)'); pair=re.compile(rb'\[([\d.]+),\s*([\d.]+)\]')
 n=0; out=[]
-for ln in gzip.open("data/raw/buildings.csv.gz"):
+for ln in (l for f in ("buildings","buildings_west") for l in gzip.open(f"data/raw/{f}.csv.gz")):
     n+=1; m=first.search(ln)
     if not m: continue
     x,y=float(m[1]),float(m[2])
