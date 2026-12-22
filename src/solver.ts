@@ -24,7 +24,9 @@ export const areaLimit = (k: number, areas: number) => Math.max(2, Math.ceil(k *
 interface Pair { cell: number; near: boolean; walk: number; value: number }
 export interface Problem { cells: Cell[]; centres: Centre[]; pairs: Pair[][]; opt: Options; score?: (chosen: number[]) => number; alone?: number[] }
 export interface CentreResult { id: string; places: number; near: number; meanWalk: number; reachable: number; reachableNear: number }
-export interface Plan { chosen: number[]; value: number; places: number; near: number; meanWalk: number; perCentre: CentreResult[] }
+/** n places at the site in `slot` go to children living in `cell`. */
+export interface Flow { cell: number; slot: number; n: number; near: boolean }
+export interface Plan { flows: Flow[]; chosen: number[]; value: number; places: number; near: number; meanWalk: number; perCentre: CentreResult[] }
 
 /** Value of giving one place to one child. A walk at the limit is worth half a walk of zero. */
 export function placeValue(walk: number, near: boolean, o: Options): number {
@@ -55,6 +57,7 @@ export function assign(p: Problem, chosen: number[]): Plan {
   const room = chosen.map(() => p.opt.capacity)
   const left = new Map<number, number>()
   const res = chosen.map(c => ({ places: 0, near: 0, walk: 0, c }))
+  const flows: Flow[] = []
   let value = 0
   for (const q of all) {
     if (room[q.slot] <= 0) continue
@@ -66,11 +69,12 @@ export function assign(p: Problem, chosen: number[]): Plan {
     const r = res[q.slot]
     r.places += n; r.walk += n * q.walk; if (q.near) r.near += n
     value += n * q.value
+    flows.push({ cell: q.cell, slot: q.slot, n, near: q.near })
   }
   const sum = (f: (r: typeof res[0]) => number) => res.reduce((t, r) => t + f(r), 0)
   const places = sum(r => r.places)
   return {
-    chosen, value, places, near: sum(r => r.near), meanWalk: places ? sum(r => r.walk) / places : 0,
+    flows, chosen, value, places, near: sum(r => r.near), meanWalk: places ? sum(r => r.walk) / places : 0,
     perCentre: res.map(r => {
       let reachable = 0, reachableNear = 0
       for (const q of p.pairs[r.c]) { const n = q.near ? p.cells[q.cell].near : p.cells[q.cell].other; reachable += n; if (q.near) reachableNear += n }

@@ -1,4 +1,4 @@
-// Score the note reader on written test notes. Run: node --env-file=.env.local scripts/eval-notes.ts [model]
+// Score the note reader on written test notes. Run: node --import ./scripts/ts.mjs --env-file=.env.local scripts/eval-notes.ts [model]
 import fs from 'node:fs'
 import { extract, MODEL } from '../server/extract.ts'
 const model = process.argv[2] ?? MODEL, notes = JSON.parse(fs.readFileSync('scripts/notes.json', 'utf8')), F = ['is_report', 'hazard', 'distance_m', 'fenced', 'children_nearby']

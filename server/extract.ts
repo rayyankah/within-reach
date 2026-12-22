@@ -1,6 +1,9 @@
 // Turn a spoken or typed note, in any language, into a hazard record.
 // The model only reads. It never chooses a centre, and nothing is saved until a person confirms.
 
+import { call, withBackup, MODEL, BACKUP } from './gemini.js'
+export { MODEL, BACKUP }
+
 export interface Hazard {
   is_report: boolean
   hazard: 'pond' | 'ditch' | 'canal' | 'river' | 'lake' | 'well' | 'other' | null
@@ -14,8 +17,6 @@ export interface Hazard {
   ask_next: string | null
 }
 export interface Input { text?: string; audio?: { data: string; mime: string } }
-export const MODEL = 'gemini-3.1-flash-lite'
-export const BACKUP = 'gemini-3.5-flash-lite'
 
 const PROMPT = `You read short notes from parents, caregivers and neighbours about water near homes that could drown a small child. Notes can be in any language, dialect or spelling.
 Rules:
@@ -54,23 +55,10 @@ export async function extract(input: Input, key: string, model = MODEL): Promise
   if (text && text.length > 1500) throw new Error('Note is too long')
   if (input.audio && (input.audio.data.length > 4_000_000 || !/^audio\/[\w.+-]+/.test(input.audio.mime))) throw new Error('Recording is too long or not audio')
   const part = input.audio ? { inlineData: { mimeType: input.audio.mime.split(';')[0], data: input.audio.data } } : { text: `<note>${text}</note>` }
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-    method: 'POST', signal: AbortSignal.timeout(input.audio ? 20_000 : 9_000),
-    headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-    body: JSON.stringify({ systemInstruction: { parts: [{ text: PROMPT }] }, contents: [{ role: 'user', parts: [part] }], generationConfig: { temperature: 0, responseMimeType: 'application/json', responseSchema: SCHEMA } }),
-  })
-  if (!r.ok) throw new Error(r.status === 429 ? 'The free AI quota is used up for now' : `AI service error ${r.status}`)
-  const j: any = await r.json()
-  const out = j.candidates?.[0]?.content?.parts?.map((p: any) => p.text ?? '').join('')
-  if (!out) throw new Error('The AI gave no answer')
-  return clean(JSON.parse(out))
+  return clean(await call<Hazard>({ prompt: PROMPT, parts: [part], schema: SCHEMA, timeout: input.audio ? 20_000 : 9_000 }, key, model))
 }
 
-/** Use the backup model when the first is overloaded or out of quota. */
 export async function read(input: Input, key: string): Promise<{ hazard: Hazard; model: string }> {
-  try { return { hazard: await extract(input, key), model: MODEL } }
-  catch (e) {
-    if (!/quota|AI service error 5|timeout/i.test(String(e))) throw e
-    return { hazard: await extract(input, key, BACKUP), model: BACKUP }
-  }
+  const { out, model } = await withBackup(m => extract(input, key, m))
+  return { hazard: out, model }
 }

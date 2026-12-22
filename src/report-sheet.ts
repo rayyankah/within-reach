@@ -1,4 +1,9 @@
 import type { Hazard } from '../server/extract'
+import type { Spot } from '../server/look'
+import { ama } from './ama'
+import { hideCard, onClose, openCard } from './sheet'
+import { ring } from './life'
+import { play } from './sound'
 import { record } from './audio'
 import { toXY, unionAt } from './data'
 import { askForPoint, givePoint, map, popup, REACH } from './map'
@@ -11,20 +16,14 @@ import type { Key } from './words'
 const KINDS = ['pond', 'ditch', 'canal', 'river', 'lake', 'well', 'other'] as const
 let recorder: Awaited<ReturnType<typeof record>> | null = null
 let turn = 0 // a closed sheet ignores answers that arrive late
-let opener: HTMLElement | null = null
 
-export function openSheet() { opener = document.activeElement as HTMLElement; $('#sheet').hidden = false; askNote() }
-export function closeSheet() { turn++; recorder?.stop(); recorder = null; $('#sheet').hidden = true; opener?.focus() }
-
-function card(html: string) {
-  $('#sheet').innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="${t('report')}"><button class="x" aria-label="${t('close')}">×</button>${html}</div>`
-  $('#sheet .x').onclick = closeSheet
-  $('#sheet').onkeydown = e => { // keep Tab inside the dialog
-    if (e.key !== 'Tab') return
-    const f = [...document.querySelectorAll<HTMLElement>('#sheet button, #sheet input, #sheet select, #sheet textarea')]
-    const edge = e.shiftKey ? f[0] : f[f.length - 1]
-    if (document.activeElement === edge) { e.preventDefault(); (e.shiftKey ? f[f.length - 1] : f[0]).focus() }
-  }
+export function openSheet() { askNote() }
+onClose.run = () => { turn++; recorder?.stop(); recorder = null }
+const card = (html: string) => openCard(t('report'), html)
+/** A spot found in a photo becomes a report that the person checks like any other. */
+export function fromPhoto(s: Spot) {
+  const kind = (['pond', 'ditch', 'canal', 'river', 'lake', 'well'] as string[]).includes(s.kind) ? (s.kind as Hazard['hazard']) : 'other'
+  check({ is_report: true, hazard: kind, distance_m: null, distance_words: null, fenced: s.barrier === 'unclear' ? 'unknown' : s.barrier, children_nearby: null, place_words: null, heard: s.what, summary_en: say('fromPhoto'), ask_next: null }, 'ai')
 }
 
 function askNote(message = '', typed = '') {
@@ -84,7 +83,7 @@ function check(h: Hazard | null, from: 'ai' | 'saved' | 'hand') {
 }
 
 async function placeReport(r: Omit<SavedReport, 'x' | 'y' | 'id'>) {
-  $('#sheet').hidden = true
+  hideCard()
   if (map.getZoom() < 13.5) map.easeTo({ zoom: 13.5 })
   toast(say('tap'), true)
   $('#here').onclick = () => navigator.geolocation?.getCurrentPosition(
@@ -105,10 +104,12 @@ export async function addReports(list: SavedReport[], at: { x: number; y: number
   state.reports = [...state.reports, ...list]
   const after = await replan(), now = after.plan.chosen.map(i => list0[i].id)
   const opened = now.filter(c => !was.includes(c)), waits = was.filter(c => !now.includes(c))
-  if (list.every(r => r.fenced === 'yes')) { toast(say('fencedAdded')); return say('fencedAdded') }
+  if (list.every(r => r.fenced === 'yes')) { toast(''); ama(say('fencedAdded')); return say('fencedAdded') }
   const effect = opened.length ? say('changed', { a: names(opened), b: names(waits) }) : nearest ? say('same', { c: list0[nearest.i].id, x: before.ranks[nearest.i], y: after.ranks[nearest.i] }) : say('noCentre')
   const words = `${say('added', { n: Math.round(after.nearChildren - before.nearChildren) })} ${effect}`
-  toast(words)
+  list.forEach((r, n) => ring(r.x, r.y, 'blue', n * 90))
+  for (const c of opened) { const o = list0.find(q => q.id === c)!; ring(o.x, o.y, 'gold', 900) }
+  play(opened.length ? 'good' : 'tap'); toast(''); ama(words, opened.length ? 'glad' : 'calm')
   return words
 }
 export function showReport(id: number) {

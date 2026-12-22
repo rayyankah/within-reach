@@ -4,6 +4,20 @@ import land from './land.json'
 export interface Pin { lat: number; lon: number }
 const rad = Math.PI / 180
 
+const MW = 1440, MH = 720, S = 600
+/** The flat world, drawn once: 1 where there is land. */
+function flat(): Uint8Array {
+  const c = document.createElement('canvas'); c.width = MW; c.height = MH
+  const g = c.getContext('2d', { willReadFrequently: true })!
+  for (const ring of land as number[][]) {
+    g.beginPath()
+    for (let i = 0; i < ring.length; i += 2) g.lineTo((ring[i] + 180) * 4, (90 - ring[i + 1]) * 4)
+    g.fill()
+  }
+  const px = g.getImageData(0, 0, MW, MH).data
+  return Uint8Array.from({ length: MW * MH }, (_, i) => px[i * 4 + 3])
+}
+
 /** Draws until the canvas leaves the page. `face(i)` turns the globe towards a pin. */
 export function globe(canvas: HTMLCanvasElement, pins: Pin[], buttons: HTMLElement[]) {
   const g = canvas.getContext('2d')!, still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -12,31 +26,44 @@ export function globe(canvas: HTMLCanvasElement, pins: Pin[], buttons: HTMLEleme
 
   const project = (a: number, b: number, r: number): [number, number, number] => {
     const p = b * rad, l = (a - lon) * rad, q = lat * rad, c = Math.sin(q) * Math.sin(p) + Math.cos(q) * Math.cos(p) * Math.cos(l)
-    let x = Math.cos(p) * Math.sin(l), y = Math.cos(q) * Math.sin(p) - Math.sin(q) * Math.cos(p) * Math.cos(l)
-    if (c < 0) { const k = 1 / (Math.hypot(x, y) || 1); x *= k; y *= k } // behind the globe: slide along the edge
+    const x = Math.cos(p) * Math.sin(l), y = Math.cos(q) * Math.sin(p) - Math.sin(q) * Math.cos(p) * Math.cos(l)
     return [r + x * r * 0.96, r - y * r * 0.96, c]
+  }
+  // For every point of the disc: which row of the flat map it shows, and how far east of the centre it is.
+  const world = flat(), row = new Int32Array(S * S).fill(-1), east = new Float32Array(S * S), skin = document.createElement('canvas')
+  skin.width = skin.height = S
+  const sg = skin.getContext('2d')!, img = sg.createImageData(S, S); let tilt = NaN
+  for (let i = 0; i < S * S; i++) { img.data[i * 4] = 217; img.data[i * 4 + 1] = 201; img.data[i * 4 + 2] = 160 }
+  function wrap() {
+    if (!(Math.abs(tilt - lat) < 0.05)) {
+      tilt = lat; const cos = Math.cos(lat * rad), sin = Math.sin(lat * rad)
+      for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+        const x = (2 * i + 1) / S - 1, y = 1 - (2 * j + 1) / S, d = 1 - x * x - y * y; if (d < 0) continue
+        const z = Math.sqrt(d)
+        row[j * S + i] = Math.min(MH - 1, Math.floor((90 - Math.asin(y * cos + z * sin) / rad) * 4)) * MW
+        east[j * S + i] = Math.atan2(x, z * cos - y * sin) / rad
+      }
+    }
+    for (let i = 0; i < S * S; i++) if (row[i] >= 0) { const a = Math.floor((((east[i] + lon + 180) % 360) + 360) % 360 * 4); img.data[i * 4 + 3] = world[row[i] + a] }
+    sg.putImageData(img, 0, 0)
   }
   function draw() {
     const w = size(), r = w / 2
     g.clearRect(0, 0, w, w)
-    g.beginPath(); g.arc(r, r, r * 0.96, 0, 7); g.fillStyle = '#1d7280'; g.fill()
-    g.fillStyle = '#f1f5ec'
-    for (const ring of land as number[][]) {
-      let seen = false
-      g.beginPath()
-      for (let i = 0; i < ring.length; i += 2) { const [x, y, c] = project(ring[i], ring[i + 1], r); if (c > 0) seen = true; i ? g.lineTo(x, y) : g.moveTo(x, y) }
-      if (seen) g.fill()
-    }
+    g.beginPath(); g.arc(r, r, r * 0.96, 0, 7); const sea = g.createRadialGradient(r * 0.7, r * 0.6, r * 0.1, r, r, r); sea.addColorStop(0, '#12566a'); sea.addColorStop(1, '#07222c'); g.fillStyle = sea; g.fill()
+    wrap(); g.drawImage(skin, r * 0.04, r * 0.04, r * 1.92, r * 1.92)
     pins.forEach((p, i) => {
       const [x, y, c] = project(p.lon, p.lat, r)
       if (c <= 0.05) return
       const s = r * (i === active ? 0.085 : 0.055) // the same open door as on the map
       g.beginPath(); g.moveTo(x - s, y); g.lineTo(x - s, y - s * 1.5); g.arc(x, y - s * 1.5, s, Math.PI, 0); g.lineTo(x + s, y); g.closePath()
-      g.fillStyle = '#c8371f'; g.fill(); g.lineWidth = Math.max(2, s * 0.22); g.strokeStyle = '#fff'; g.stroke()
+      const halo = g.createRadialGradient(x, y - s, 0, x, y - s, s * 4); halo.addColorStop(0, 'rgba(255,107,74,.55)'); halo.addColorStop(1, 'rgba(255,107,74,0)')
+      g.fillStyle = '#ff6b4a'; g.fill(); g.lineWidth = Math.max(2, s * 0.22); g.strokeStyle = '#fff3d6'; g.stroke(); g.fillStyle = halo; g.beginPath(); g.arc(x, y - s, s * 4, 0, 7); g.fill()
     })
   }
   function frame(now: number) {
     if (!canvas.isConnected) return
+    if (now - last < 28) return void requestAnimationFrame(frame)
     const dt = Math.min(60, now - last); last = now
     if (goal) {
       const d = ((goal.lon - lon + 540) % 360) - 180, k = still ? 1 : 1 - Math.exp(-dt / 220)

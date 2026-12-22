@@ -1,21 +1,37 @@
 // Planning runs here so the page never freezes while a slider moves.
 import { applyReports, type Home, type Report } from './reports'
-import { buildProblem, evenSpread, solve, VERSIONS, type Cell, type Centre, type Options, type Plan, type Problem } from './solver'
+import { assign, buildProblem, evenSpread, solve, VERSIONS, type Cell, type Centre, type Options, type Plan, type Problem } from './solver'
 
 export interface Setup { type: 'setup'; cells: Cell[]; homes: Home[]; radius: number }
 export interface Ask { type: 'plan'; id: number; version: string; centres: Centre[]; reports: Report[]; opt: Options }
 export interface Answer { type: 'plan'; id: number; plan: Plan; nearChildren: number; ranks: number[] }
-export interface Even { type: 'even'; id: number; near: number; walk: number }
+export interface Even { type: 'even'; id: number; near: number; walk: number; plan: Plan | null }
+/** Extra questions about the same homes: score these sites, or solve with other options. */
+export type Job = { chosen: number[] } | { opt: Partial<Options> } | { even: number }
+export interface SideAsk { type: 'side'; id: number; jobs: Job[] }
+export interface SideAnswer { type: 'side'; id: number; plans: Plan[] }
 export interface Firmness { type: 'firm'; id: number; counts: number[] }
 
 let base: Cell[] = [], homes: Home[] = [], radius = 50
 let problem: Problem | null = null, version = '', latest = 0
 
-onmessage = ({ data }: MessageEvent<Setup | Ask>) => {
+onmessage = ({ data }: MessageEvent<Setup | Ask | SideAsk>) => {
   if (data.type === 'setup') { base = data.cells; homes = data.homes; radius = data.radius; return }
+  if (data.type === 'side') {
+    const p = problem!
+    const plans = data.jobs.map(j => 'chosen' in j ? assign(p, j.chosen) : 'even' in j ? typicalEven({ ...p, opt: { ...p.opt, k: j.even } }).plan : solve({ ...p, opt: { ...p.opt, ...j.opt } }))
+    return postMessage({ type: 'side', id: data.id, plans } satisfies SideAnswer)
+  }
   latest = data.id
   // Let newer messages arrive first, then skip this one if it is already out of date.
   setTimeout(() => { if (data.id === latest) answer(data) }, 0)
+}
+
+/** 200 random even spreads: their average, and the draw closest to it. */
+function typicalEven(p: Problem) {
+  const draws = Array.from({ length: 200 }, (_, i) => evenSpread(p, i + 1)), mean = (f: (q: Plan) => number) => draws.reduce((s, q) => s + f(q), 0) / draws.length
+  const near = mean(q => q.near)
+  return { near, walk: mean(q => q.meanWalk), plan: draws.reduce((a, b) => (Math.abs(b.near - near) < Math.abs(a.near - near) ? b : a)) }
 }
 
 function answer(ask: Ask) {
@@ -32,9 +48,7 @@ function answer(ask: Ask) {
   // The plan is on screen now. The comparison and the nine versions follow in small steps.
   setTimeout(() => {
     if (ask.id !== latest) return
-    const draws = Array.from({ length: 200 }, (_, i) => evenSpread(p, i + 1))
-    const mean = (f: (q: Plan) => number) => draws.reduce((s, q) => s + f(q), 0) / draws.length
-    postMessage({ type: 'even', id: ask.id, near: mean(q => q.near), walk: mean(q => q.meanWalk) } satisfies Even)
+    postMessage({ type: 'even', id: ask.id, ...typicalEven(p) } satisfies Even)
   }, 0)
   // One version per turn, so a new request never waits for all nine.
   const counts = new Array(p.centres.length).fill(0)

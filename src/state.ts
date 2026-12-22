@@ -1,8 +1,9 @@
 import { cells, demoCentres, homes, nearMetres } from './data'
-import { areaLimit, DEFAULTS, type Centre, type Options } from './solver'
+import { areaLimit, DEFAULTS, type Centre, type Options, type Plan } from './solver'
+import { fromLink } from './link'
 import type { Report } from './reports'
 import { place } from './places'
-import type { Answer, Ask, Even, Firmness, Setup } from './worker'
+import type { Answer, Ask, Even, Firmness, Job, Setup, SideAnswer, SideAsk } from './worker'
 
 export interface SavedReport extends Report { id: number; kind: string | null; note: string; example?: boolean }
 interface Stored { k: number; fair: boolean; must: string[]; never: string[]; reports: SavedReport[]; own: Centre[] | null }
@@ -15,7 +16,7 @@ function restore(): Stored {
     return s && Array.isArray(s.reports) && Array.isArray(s.must) && Array.isArray(s.never) ? { ...fresh(), ...s } : fresh()
   } catch { return fresh() }
 }
-export const state: Stored = restore()
+export const state: Stored = { ...restore(), ...fromLink(location.hash) }
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)) } catch { /* private mode: keep working without saving */ } }
 
 export const centres = () => state.own ?? demoCentres
@@ -23,7 +24,7 @@ export const unionLimit = () => areaLimit(state.k, new Set(centres().map(c => c.
 export const maxBudget = () => Math.min(60, centres().length)
 
 export let result: Answer | null = null
-export let even = { near: 0, walk: 0 } // average of 200 random even spreads
+export let even: { near: number; walk: number; plan: Plan | null } = { near: 0, walk: 0, plan: null } // average of 200 random even spreads
 export let firm: number[] | null = null
 let listener: (what: 'plan' | 'even' | 'firm') => void = () => {}
 export const onResult = (f: typeof listener) => { listener = f }
@@ -32,7 +33,12 @@ const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'modu
 worker.postMessage({ type: 'setup', cells, homes, radius: nearMetres } satisfies Setup)
 let id = 0
 let waiting: ((a: Answer) => void)[] = []
-worker.onmessage = ({ data }: MessageEvent<Answer | Even | Firmness>) => {
+const sides = new Map<number, (p: Plan[]) => void>()
+let sideId = 0
+/** Score a set of sites, or solve again with other options, without changing the plan on screen. */
+export const side = (jobs: Job[]) => new Promise<Plan[]>(ok => { sides.set(++sideId, ok); worker.postMessage({ type: 'side', id: sideId, jobs } satisfies SideAsk) })
+worker.onmessage = ({ data }: MessageEvent<Answer | Even | Firmness | SideAnswer>) => {
+  if (data.type === 'side') { sides.get(data.id)?.(data.plans); sides.delete(data.id); return }
   if (data.id !== id) return
   if (data.type === 'even') { even = data; listener('even'); return }
   if (data.type === 'firm') { firm = data.counts; listener('firm'); return }

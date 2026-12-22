@@ -4,46 +4,47 @@ import { closePopup, flyTo, popup, showAll } from './map'
 import { place } from './places'
 import type { CentreResult } from './solver'
 import { centres, even, firm, maxBudget, replan, result, save, state, unionLimit } from './state'
-import { $, download, esc, num, say, t, toast } from './ui'
+import { $, count, download, esc, num, say, t, toast } from './ui'
 import type { Key } from './words'
 
 const reason = (c: CentreResult) => t('why', { p: Math.round(c.places), n: Math.round(c.near), w: Math.round(c.meanWalk), r: Math.round(c.reachable) })
 const FIRM = 7 // of 9 versions
 
-export interface Actions { report: () => void; examples: () => void }
+export interface Actions { report: () => void; photo: () => void; examples: () => void; share: () => void }
 
-/** Build the panel once; refresh() then fills in numbers without losing focus. */
+/** Build the plan and report screens once; refresh() then fills in numbers without losing focus. */
 export function buildPanel(act: Actions) {
-  $('#panel').innerHTML = `
-  <header><h1>${t('name')}</h1><a class="link" href="/">${t('change')}</a></header>
-  <p class="story"><b>${esc(place.name)}, ${esc(place.country)}.</b> ${esc(place.story)} <a href="${place.url}" target="_blank" rel="noopener">${esc(place.source)}</a></p>
-  <section class="ask"><label for="k"><span>${t('open')}</span> <output id="kout"></output> <span>${t('centres')}</span></label>
-    <input id="k" type="range" min="1"><p class="sub" id="of"></p></section>
-  <section class="result" aria-live="polite">
-    <div class="bars"><div><span>${t('plan')}</span><i class="ours" id="b1"></i><b id="n1"></b></div><div><span>${t('even')}</span><i id="b2"></i><b id="n2"></b></div></div>
-    <p><strong>${t('toWater')}</strong> <span id="total"></span></p><p class="sub" id="walk"></p>
-    <label class="check"><input type="checkbox" id="fair"> ${t('fair', { a: place.area })}<small id="fairNote"></small></label></section>
-  <section class="tell"><p>${t('reportLead')}</p><button class="primary" id="report">${t('report')}</button>
-    <div class="row"><button class="link" id="sample">${t('sample')}</button><button class="link" id="clear"></button></div><p class="sub" id="sampleNote">${t('sampleNote')}</p></section>
-  <section id="yours"></section>
-  <section><h2>${t('first')}</h2><p class="sub">${t('firmNote')}</p><ol class="list" id="list"></ol><h3>${t('nextUp')}</h3><ol class="list" id="nextList"></ol>
-    <div class="row"><button class="link" id="printbtn">${t('print')}</button><button class="link" id="csv">${t('exportCsv')}</button></div></section>
-  <section><h2>${t('own')}</h2><p>${t('ownLead')}</p><label class="file">${t('pickFile')}<input type="file" id="file" accept=".csv,text/csv"></label>
-    <div class="row"><button class="link" id="template">${t('template')}</button><button class="link" id="demo">${t('backDemo')}</button></div><p id="fileNote" class="warn" role="status" hidden></p></section>
-  <section class="unknown"><h2>${t('unknown')}</h2><ul><li id="u1"></li>${(['u2', 'u3', 'u4', 'u5'] as Key[]).map(k => `<li>${t(k)}</li>`).join('')}</ul><p class="who">${t('who')}</p><p class="sub">${t('kept')}</p></section>`
+  $('#plan').innerHTML = `
+  <div class="ask"><label for="k"><span>${t('open')}</span> <output id="kout"></output> <span>${t('centres')}</span></label>
+    <input id="k" type="range" min="1"><p class="sub" id="of"></p></div>
+  <div aria-live="polite"><p class="big"><b id="n1">0</b><span>${t('toWater')}</span></p>
+    <div class="bars"><div class="thePlan"><span>${t('plan')}</span><i id="b1"></i><b id="n1b"></b></div><div class="evenly"><span>${t('even')}</span><i id="b2"></i><b id="n2"></b></div></div>
+    <p class="sub"><span id="total"></span> <span id="walk"></span></p></div>
+  <section id="yours"></section><i id="go-plan"></i>
+  <details open><summary>${t('first')}</summary><p class="sub">${t('firmNote')}</p><ol class="list" id="list"></ol><h3>${t('nextUp')}</h3><ol class="list" id="nextList"></ol></details>
+  <details><summary>${t('takeAway')}</summary><div class="stack"><button id="share">${t('share')}</button><button id="printbtn">${t('print')}</button><button id="csv">${t('exportCsv')}</button></div></details>
+  <details><summary>${t('own')}</summary><p>${t('ownLead')}</p><label class="file">${t('pickFile')}<input type="file" id="file" accept=".csv,text/csv"></label>
+    <div class="row"><button class="link" id="template">${t('template')}</button><button class="link" id="demo">${t('backDemo')}</button></div><p id="fileNote" class="warn" role="status" hidden></p>
+    <label class="check"><input type="checkbox" id="fair"> ${t('fair', { a: place.area })}<small id="fairNote"></small></label></details>
+  <details class="unknown"><summary>${t('unknown')}</summary><ul><li id="u1"></li>${(['u2', 'u3', 'u4', 'u5'] as Key[]).map(k => `<li>${t(k)}</li>`).join('')}</ul><p class="who">${t('who')}</p><p class="sub">${t('kept')}</p></details>`
+  $('#report').innerHTML = `<h2>${t('report')}</h2><p>${t('reportLead')}</p>
+  <div class="ways"><button id="w1"><svg viewBox="0 0 24 24"><rect x="8.500" y="2" width="7" height="12" rx="3.500"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg><b>${t('way1')}</b><span>${t('way1b')}</span></button><button id="w2"><svg viewBox="0 0 24 24"><path d="M9 4L7.500 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-3.500L15 4z"/><circle cx="12" cy="13" r="4"/></svg><b>${t('way2')}</b><span>${t('way2b')}</span></button></div>
+  <div class="row"><button class="link" id="sample">${t('sample')}</button><button class="link" id="clear"></button></div><p class="sub" id="sampleNote">${t('sampleNote')}</p><ul id="marks" class="list"></ul><i id="go-report"></i>
+  <p class="story"><b>${esc(place.name)}, ${esc(place.country)}.</b> ${esc(place.story)} <a href="${place.url}" target="_blank" rel="noopener">${esc(place.source)}</a></p>`
 
   const slider = $<HTMLInputElement>('#k')
   slider.oninput = () => { state.k = +slider.value; $('#kout').textContent = num(state.k); void replan() }
   $<HTMLInputElement>('#fair').onchange = () => { state.fair = !state.fair; void replan() }
-  $('#report').onclick = act.report; $('#sample').onclick = act.examples
+  $('#w1').onclick = act.report; $('#w2').onclick = act.photo; $('#sample').onclick = act.examples; $('#share').onclick = act.share
   $('#clear').onclick = () => { state.reports = []; closePopup(); toast(''); void replan() }
   $('#printbtn').onclick = () => print(); $('#csv').onclick = exportPlan
   $('#template').onclick = () => download('centres.csv', toCsv([['name', 'lat', 'lon'], ...centres().map(c => { const [lon, lat] = toLngLat(c.x, c.y); return [c.id, +lat.toFixed(6), +lon.toFixed(6)] })]))
   $('#demo').onclick = () => { useCentres(null); $('#fileNote').hidden = true }
   $<HTMLInputElement>('#file').onchange = e => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) void f.text().then(loadOwn); (e.target as HTMLInputElement).value = '' }
   $('#panel').onclick = e => {
-    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-centre],[data-undo]')
-    if (el?.dataset.undo) decide(el.dataset.undo, null)
+    const el = (e.target as HTMLElement).closest<HTMLElement>('[data-centre],[data-undo],[data-mark]')
+    if (el?.dataset.undo) void decide(el.dataset.undo, null)
+    else if (el?.dataset.mark) { const m = state.reports.find(r => r.id === +el.dataset.mark!); if (m) flyTo(m.x, m.y, 15) }
     else if (el?.dataset.centre) { const i = +el.dataset.centre, c = centres()[i]; flyTo(c.x, c.y); showCentre(i) }
   }
   refresh()
@@ -61,10 +62,11 @@ export function refresh() {
   const slider = $<HTMLInputElement>('#k'); slider.max = String(maxBudget()); slider.value = String(state.k)
   $('#kout').textContent = num(state.k); $('#of').textContent = say('of', { n: list.length, p: place.name })
   $('#b1').style.setProperty('--w', String(plan.near / scale)); $('#b2').style.setProperty('--w', String(even.near / scale))
-  $('#n1').textContent = num(plan.near); $('#n2').textContent = num(even.near)
-  $('#total').textContent = `(${num(plan.places)} ${say('placesTotal')})`
+  count($('#n1'), plan.near); $('#n1b').textContent = num(plan.near); $('#n2').textContent = num(even.near)
+  $('#total').textContent = say('ofPlaces', { n: num(plan.places) })
   $('#walk').textContent = say('walkCost', { a: Math.round(plan.meanWalk), b: Math.round(even.walk) })
   $<HTMLInputElement>('#fair').checked = state.fair; $('#fairNote').textContent = state.fair ? say('fairNote', { a: place.area, n: unionLimit() }) : ''
+  $('#marks').innerHTML = state.reports.filter(r => !r.example).slice(-6).reverse().map(r => `<li><button data-mark="${r.id}"><b>${esc(r.note || t('legReport'))}</b></button></li>`).join('')
   $('#sample').hidden = state.reports.some(r => r.example); $('#sampleNote').hidden = !$('#sample').hidden
   $('#clear').hidden = !state.reports.length; $('#clear').textContent = `${say('clear')} (${num(state.reports.length)})`
   $('#u1').textContent = say(state.own ? 'u1own' : 'u1'); $('#demo').hidden = !state.own
@@ -79,17 +81,17 @@ export function refresh() {
   $('#print').innerHTML = `<h1>${t('first')}: ${num(plan.chosen.length)}</h1><p>${t(state.own ? 'u1own' : 'u1')}</p><ol>${rows.map(({ c, i }) => `<li><b>${esc(c.id)}</b> ${reason(c)} ${firmTag(i)}</li>`).join('')}</ol><p>${t('u2')}</p><p>${t('who')}</p>`
 }
 
-function decide(id: string, to: 'must' | 'never' | null) {
+export function decide(id: string, to: 'must' | 'never' | null) {
   state.must = state.must.filter(x => x !== id); state.never = state.never.filter(x => x !== id)
   if (to) state[to].push(id)
-  closePopup(); void replan()
+  closePopup(); return replan()
 }
 export function showCentre(i: number) {
   if (!result) return
   const c = centres()[i], s = result.plan.chosen.indexOf(i), by = chosenBy(c.id)
   const words = s >= 0 ? reason(result.plan.perCentre[s]) : by === 'never' ? t('neverTag') : t('legClosed')
   popup(c.x, c.y, `<b>${esc(c.id)}</b><p>${words}</p>${by === 'must' ? `<p>${t('mustTag')}</p>` : ''}<div class="row">${by ? `<button data-d="">${t('auto')}</button>` : `<button data-d="must">${t('must')}</button><button data-d="never">${t('never')}</button>`}</div>`,
-    el => el.querySelectorAll<HTMLButtonElement>('[data-d]').forEach(b => { b.onclick = () => decide(c.id, (b.dataset.d || null) as 'must' | 'never' | null) }))
+    el => el.querySelectorAll<HTMLButtonElement>('[data-d]').forEach(b => { b.onclick = () => void decide(c.id, (b.dataset.d || null) as 'must' | 'never' | null) }))
 }
 
 function useCentres(own: typeof state.own) {
