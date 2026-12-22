@@ -1,9 +1,9 @@
 import { homes } from './data'
-import type { Lang } from './i18n'
-import { closePopup, drawLabels, drawPlan, flyTo, givePoint, isPlacing, REACH, showAll, startMap } from './map'
+import { closePopup, drawPlan, flyTo, givePoint, isPlacing, REACH, showAll, startMap } from './map'
 import { buildPanel, refresh, showCentre } from './panel'
 import { addReports, closeSheet, openSheet, showReport } from './report-sheet'
-import { centres, onResult, replan, result, save, state, type SavedReport } from './state'
+import { centres, onResult, replan, result, state, type SavedReport } from './state'
+import { place } from './places'
 import { startTour } from './tour'
 import { $, t, toast } from './ui'
 
@@ -23,22 +23,18 @@ async function examples(): Promise<string> {
 }
 
 function text() {
-  document.documentElement.lang = state.lang
-  drawLabels()
-  $('#map').setAttribute('aria-label', t('mapLabel'))
+  $('#map').setAttribute('aria-label', t('mapLabel', { p: place.name }))
   $('#legend').innerHTML = (['Open', 'Closed', 'Water', 'Home', 'Report'] as const).map(k => `<span><i class="l-${k.toLowerCase()}"></i>${t(`leg${k}`)}</span>`).join('')
   $('#mapbtns').innerHTML = `<button id="whole">${t('showAll')}</button><button id="tourbtn">${t('tour')}</button>`
   $('#whole').onclick = () => { closePopup(); showAll() }
   $('#tourbtn').onclick = tour
   $('#toast .row').innerHTML = `<button class="link" id="here">${t('here')}</button><button class="link" id="stop">${t('cancel')}</button>`
   $('#stop').onclick = () => givePoint(null)
-  buildPanel({ report: openSheet, examples: () => void examples(), language: () => setLanguage(state.lang === 'en' ? 'bn' : 'en') })
+  buildPanel({ report: openSheet, examples: () => void examples() })
 }
-function setLanguage(l: Lang) { endTour(); closePopup(); toast(''); state.lang = l; save(); text() }
 export function tour() { endTour(); endTour = startTour(examples) }
 
-export async function start(lang: Lang) {
-  state.lang = lang
+export async function start() {
   text()
   startMap({ centre: showCentre, report: showReport })
   onResult(what => {
@@ -53,4 +49,3 @@ export async function start(lang: Lang) {
   })
   await replan()
 }
-export const useLanguage = (l: Lang) => { if (l !== state.lang) setLanguage(l) }

@@ -4,7 +4,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { drawnPonds, homePoints, toLngLat, unions, waterCorners, type LngLat } from './data'
 import { centres, result, state } from './state'
 import { DEFAULTS } from './solver'
-import { place } from './i18n'
+import { place } from './places'
 
 maplibregl.setWorkerUrl(workerUrl)
 export const REACH = DEFAULTS.maxWalk / DEFAULTS.detour // straight-line metres
@@ -19,11 +19,11 @@ const areas = (rings: LngLat[][]) => ({
 const circle = (x: number, y: number, r: number) => Array.from({ length: 48 }, (_, a) => toLngLat(x + r * Math.cos((a * Math.PI) / 24), y + r * Math.sin((a * Math.PI) / 24)))
 
 export const map = new maplibregl.Map({
-  container: 'map', attributionControl: false, minZoom: 8.5, maxZoom: 17, center: [90.01, 25], zoom: 10.5, dragRotate: false, pitchWithRotate: false,
+  container: 'map', attributionControl: false, minZoom: 8.5, maxZoom: 17, center: [place.lon, place.lat], zoom: 10.5, dragRotate: false, pitchWithRotate: false,
   style: { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#dfe8dc' } }] },
 })
 map.touchZoomRotate.disableRotation()
-map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Homes: Microsoft (ODbL). Hand-drawn water: © OpenStreetMap contributors, via Overture (ODbL). Children: WorldPop 2025 (CC BY 4.0). Unions: geoBoundaries, BBS, OCHA (CC BY 3.0 IGO). Water: contains modified Copernicus Sentinel data 2025-26.' }))
+map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: `${place.credit} Hand-drawn water: © OpenStreetMap contributors, via Overture (ODbL). Children: WorldPop 2025 (CC BY 4.0). Water: contains modified Copernicus Sentinel data 2025-26.` }))
 map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
 
 /** Closed and open doors, drawn once as map icons. */
@@ -44,10 +44,10 @@ export const showAll = (duration = 900) => map.fitBounds(bounds, { padding: 24, 
 /** Keep the spot above the tour card while the tour is open. */
 export const flyTo = (x: number, y: number, zoom = 14.4) => map.flyTo({ center: toLngLat(x, y), zoom, offset: [0, document.querySelector<HTMLElement>('#tour')?.hidden ? 0 : -map.getContainer().clientHeight * 0.18] })
 
-/** All homes as one picture for the wide view: 67,000 separate points take seconds to appear on a slow laptop. */
+/** All homes as one picture for the wide view: tens of thousands of separate points take seconds to appear on a slow laptop. */
 function homesPicture() {
   const w = bounds.getWest(), n = bounds.getNorth(), dx = bounds.getEast() - w, dy = n - bounds.getSouth()
-  const c = document.createElement('canvas'); c.width = 1100; c.height = Math.round((1100 * dy) / (dx * Math.cos((25 * Math.PI) / 180)))
+  const c = document.createElement('canvas'); c.width = 1100; c.height = Math.round((1100 * dy) / (dx * Math.cos((place.lat * Math.PI) / 180)))
   const g = c.getContext('2d')!; g.fillStyle = 'rgba(141,138,109,.6)'
   for (const [lon, lat] of homePoints) g.fillRect(((lon - w) / dx) * c.width - 1, ((n - lat) / dy) * c.height - 1, 2, 2)
   const e = bounds.getEast(), s = bounds.getSouth()
@@ -66,12 +66,11 @@ export function drawPlan() {
   if (!ready) return
   for (const [id, data] of [['centres', openDoors()], ['reach', reachRings()], ['reports', reportDots()]] as const) (map.getSource(id) as maplibregl.GeoJSONSource).setData(data)
 }
-const labels = unions.map(u => {
-  const el = document.createElement('div'); el.className = 'union'
+for (const u of unions) {
+  if (!u.c) continue // a smaller island of an area that already has a label
+  const el = document.createElement('div'); el.className = 'union'; el.textContent = u.name
   new maplibregl.Marker({ element: el }).setLngLat(u.c).addTo(map)
-  return { el, name: u.name }
-})
-export const drawLabels = () => labels.forEach(l => { l.el.textContent = place(l.name, state.lang) })
+}
 
 let pop: maplibregl.Popup | null = null
 export function popup(x: number, y: number, html: string, wire?: (el: HTMLElement) => void) {
@@ -97,7 +96,7 @@ export function startMap(on: { centre: (i: number) => void; report: (id: number)
     map.addImage('open', door(true), { pixelRatio: 2 }); map.addImage('closed', door(false), { pixelRatio: 2 })
     const add = (id: string, data: GeoJSON, extra = {}) => map.addSource(id, { type: 'geojson', data, ...extra })
     add('unions', areas(unions.map(u => u.ring)))
-    map.addSource('water', { type: 'image', url: '/data/water.png', coordinates: waterCorners })
+    map.addSource('water', { type: 'image', url: `/data/${place.key}/water.png`, coordinates: waterCorners })
     add('ponds', areas(drawnPonds)); map.addSource('homes-far', { type: 'image', ...homesPicture() })
     add('reach', reachRings()); add('centres', openDoors()); add('reports', reportDots())
     const grow = (...stops: number[]): any => ['interpolate', ['exponential', 2], ['zoom'], ...stops]

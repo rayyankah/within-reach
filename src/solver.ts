@@ -18,6 +18,9 @@ export interface Options {
 }
 export const DEFAULTS: Options = { k: 20, capacity: 25, maxWalk: 500, detour: 1.25, waterWeight: 3, areaCap: Infinity }
 
+/** Most sites one local area may get: about 15% of the budget, but never so few that the budget cannot be spent. */
+export const areaLimit = (k: number, areas: number) => Math.max(2, Math.ceil(k * 0.15), Math.ceil((1.5 * k) / areas))
+
 interface Pair { cell: number; near: boolean; walk: number; value: number }
 export interface Problem { cells: Cell[]; centres: Centre[]; pairs: Pair[][]; opt: Options; score?: (chosen: number[]) => number; alone?: number[] }
 export interface CentreResult { id: string; places: number; near: number; meanWalk: number; reachable: number; reachableNear: number }

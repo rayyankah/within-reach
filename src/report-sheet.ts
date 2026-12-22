@@ -2,12 +2,13 @@ import type { Hazard } from '../server/extract'
 import { record } from './audio'
 import { toXY, unionAt } from './data'
 import { askForPoint, givePoint, map, popup, REACH } from './map'
+import { place } from './places'
 import saved from './saved.json'
 import { centres, replan, result, state, type SavedReport } from './state'
-import { $, esc, named, num, say, t, toast } from './ui'
-import type { Key } from './i18n'
+import { $, esc, num, say, t, toast } from './ui'
+import type { Key } from './words'
 
-const KINDS = ['pond', 'ditch', 'canal', 'river', 'other'] as const
+const KINDS = ['pond', 'ditch', 'canal', 'river', 'lake', 'well', 'other'] as const
 let recorder: Awaited<ReturnType<typeof record>> | null = null
 let turn = 0 // a closed sheet ignores answers that arrive late
 let opener: HTMLElement | null = null
@@ -31,7 +32,7 @@ function askNote(message = '', typed = '') {
     <button class="mic" id="mic">${t('speak')}</button>
     <label class="typed">${t('type')}<textarea id="txt" rows="3" maxlength="1500" placeholder="${t('placeholder')}">${esc(typed)}</textarea></label>
     <div class="row"><button class="primary" id="go">${t('read')}</button><button class="link" id="hand">${t('byHand')}</button></div>
-    <div class="ex"><span>${t('tryOne')}</span>${saved.map((s, i) => `<button data-e="${i}" lang="bn">${esc(s.note)}</button>`).join('')}</div><p class="sub">${t('privacy')}</p>`)
+    <div class="ex"><span>${t('tryOne')}</span>${saved.map((s, i) => `<button data-e="${i}" lang="${s.lang}"><b>${s.language}</b> ${esc(s.note)}</button>`).join('')}</div><p class="sub">${t('privacy')}</p>`)
   $('#mic').focus()
   $('#hand').onclick = () => check(null, 'hand')
   $('#go').onclick = () => { const s = $<HTMLTextAreaElement>('#txt').value.trim(); if (s) void send({ text: s }, s) }
@@ -67,12 +68,12 @@ async function send(body: object, typed: string, fallback?: Hazard) {
 /** Show what was understood. Every field can be corrected before it counts. */
 function check(h: Hazard | null, from: 'ai' | 'saved' | 'hand') {
   const pick = (id: string, now: string, options: [string, Key][]) => `<select id="${id}">${options.map(([v, k]) => `<option value="${v}" ${v === now ? 'selected' : ''}>${t(k)}</option>`).join('')}</select>`
-  card(`<h2>${t(h ? 'check' : 'byHand')}</h2>${h ? `<p class="heard" lang="bn">“${esc(h.heard)}”</p>` : ''}${from === 'saved' ? `<p class="warn">${t('saved')}</p>` : ''}<p class="sub">${t(h ? 'fixIt' : 'byHandLead')}</p>
+  card(`<h2>${t(h ? 'check' : 'byHand')}</h2>${h ? `<p class="heard">“${esc(h.heard)}”</p><p class="english">${esc(h.summary_en)}</p>` : ''}${from === 'saved' ? `<p class="warn">${t('saved')}</p>` : ''}<p class="sub">${t(h ? 'fixIt' : 'byHandLead')}</p>
     <div class="form"><label for="f1">${t('kind')}</label>${pick('f1', h?.hazard ?? 'pond', KINDS.map(k => [k, k]))}
-    <label for="f2">${t('dist')}</label><span><input id="f2" type="number" inputmode="decimal" min="0" max="2000" step="any" value="${h?.distance_m ?? ''}" placeholder="${t('dontKnow')}"> ${t('metres')}${h && h.distance_m === null && h.distance_words ? `<small lang="bn">“${esc(h.distance_words)}”</small>` : ''}</span>
+    <label for="f2">${t('dist')}</label><span><input id="f2" type="number" inputmode="decimal" min="0" max="2000" step="any" value="${h?.distance_m ?? ''}" placeholder="${t('dontKnow')}"> ${t('metres')}${h && h.distance_m === null && h.distance_words ? `<small>“${esc(h.distance_words)}”</small>` : ''}</span>
     <label for="f3">${t('fence')}</label>${pick('f3', h?.fenced ?? 'unknown', [['unknown', 'dontKnow'], ['no', 'no'], ['yes', 'yes']])}
     <label for="f4">${t('kids')}</label><input id="f4" type="number" inputmode="numeric" min="0" max="100" step="1" value="${h?.children_nearby ?? ''}" placeholder="${t('dontKnow')}"></div>
-    ${h?.ask_next ? `<p class="next" lang="bn">${esc(h.ask_next)}</p>` : ''}<div class="row"><button class="primary" id="ok">${t('confirm')}</button><button class="link" id="again">${t('again')}</button></div>`)
+    ${h?.ask_next ? `<p class="next">${esc(h.ask_next)}</p>` : ''}<div class="row"><button class="primary" id="ok">${t('confirm')}</button><button class="link" id="again">${t('again')}</button></div>`)
   $('#ok').focus(); $('#again').onclick = () => askNote()
   $('#ok').onclick = () => {
     const read = (id: string, max: number) => { const v = $<HTMLInputElement>(id).value; return v === '' ? null : Math.min(max, Math.max(0, Number(v))) }
@@ -87,16 +88,16 @@ async function placeReport(r: Omit<SavedReport, 'x' | 'y' | 'id'>) {
   if (map.getZoom() < 13.5) map.easeTo({ zoom: 13.5 })
   toast(say('tap'), true)
   $('#here').onclick = () => navigator.geolocation?.getCurrentPosition(
-    p => { const { longitude: lon, latitude: lat } = p.coords; if (unionAt(lon, lat)) givePoint([lon, lat]); else toast(say('noHere'), true) },
-    () => toast(say('noHere'), true), { timeout: 10_000 })
+    p => { const { longitude: lon, latitude: lat } = p.coords; if (unionAt(lon, lat)) givePoint([lon, lat]); else toast(say('noHere', { p: place.name }), true) },
+    () => toast(say('noHere', { p: place.name }), true), { timeout: 10_000 })
   let at = await askForPoint()
-  while (at && !unionAt(...at)) { toast(say('outside'), true); at = await askForPoint() }
+  while (at && !unionAt(...at)) { toast(say('outside', { p: place.name }), true); at = await askForPoint() }
   if (!at) return toast('')
   const p = toXY(...at)
   await addReports([{ ...r, ...p, id: Date.now() }], p)
 }
 
-const names = (ids: string[]) => ids.map(named).join(', ')
+const names = (ids: string[]) => ids.join(', ')
 /** Add reports, plan again, and say in words what changed. */
 export async function addReports(list: SavedReport[], at: { x: number; y: number }): Promise<string> {
   const before = result!, list0 = centres(), was = before.plan.chosen.map(i => list0[i].id)
@@ -105,7 +106,7 @@ export async function addReports(list: SavedReport[], at: { x: number; y: number
   const after = await replan(), now = after.plan.chosen.map(i => list0[i].id)
   const opened = now.filter(c => !was.includes(c)), waits = was.filter(c => !now.includes(c))
   if (list.every(r => r.fenced === 'yes')) { toast(say('fencedAdded')); return say('fencedAdded') }
-  const effect = opened.length ? say('changed', { a: names(opened), b: names(waits) }) : nearest ? say('same', { c: named(list0[nearest.i].id), x: before.ranks[nearest.i], y: after.ranks[nearest.i] }) : say('noCentre')
+  const effect = opened.length ? say('changed', { a: names(opened), b: names(waits) }) : nearest ? say('same', { c: list0[nearest.i].id, x: before.ranks[nearest.i], y: after.ranks[nearest.i] }) : say('noCentre')
   const words = `${say('added', { n: Math.round(after.nearChildren - before.nearChildren) })} ${effect}`
   toast(words)
   return words

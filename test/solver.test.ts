@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { assign, buildProblem, busiestFirst, DEFAULTS, evenSpread, rng, scorer, sensitivity, solve, type Cell, type Centre } from '../src/solver'
+import { areaLimit, assign, buildProblem, busiestFirst, DEFAULTS, evenSpread, rng, scorer, sensitivity, solve, type Cell, type Centre } from '../src/solver'
 
 function random(seed: number, nCells = 40, nCentres = 9, k = 3, extra = {}) {
   const r = rng(seed)
@@ -74,5 +74,12 @@ describe('solver', () => {
   it('counts in how many of nine versions each centre opens', () => {
     const p = random(6, 60, 12, 4), n = sensitivity(p.cells, p.centres, p.opt)
     expect(n.reduce((a, b) => a + b, 0)).toBe(36); expect(Math.max(...n)).toBeLessThanOrEqual(9)
+  })
+})
+
+describe('area limit', () => {
+  it('always leaves room to spend the whole budget', () => {
+    for (let k = 1; k <= 60; k++) for (let a = 1; a <= 30; a++) expect(areaLimit(k, a) * a, `${k} sites, ${a} areas`).toBeGreaterThanOrEqual(k)
+    expect(areaLimit(20, 14)).toBe(3)
   })
 })

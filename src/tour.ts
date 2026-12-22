@@ -1,6 +1,7 @@
 import { flyTo, closePopup, showAll } from './map'
 import { showCentre } from './panel'
 import { openSheet } from './report-sheet'
+import { place } from './places'
 import { centres, even, result, state } from './state'
 import { $, esc, num, t, toast } from './ui'
 
@@ -12,8 +13,8 @@ export function startTour(examples: () => Promise<string>) {
     if (!result) return
     const now = step, { plan } = result
     const words = [
-      () => t('t1', { n: centres().length }),
-      () => t('t2', { k: state.k, e: Math.round(even.near), p: Math.round(plan.near) }),
+      () => t('t1', { p: place.name, c: place.country, n: centres().length }),
+      () => t('t2', { k: state.k, e: Math.round(even.near), n: Math.round(plan.near) }),
       () => t('t3'), () => t('t4'), () => t('t5'),
     ][now]()
     $('#tour').hidden = false

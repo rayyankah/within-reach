@@ -1,14 +1,14 @@
 import { cells, demoCentres, homes, nearMetres } from './data'
-import { DEFAULTS, type Centre, type Options } from './solver'
+import { areaLimit, DEFAULTS, type Centre, type Options } from './solver'
 import type { Report } from './reports'
-import type { Lang } from './i18n'
+import { place } from './places'
 import type { Answer, Ask, Even, Firmness, Setup } from './worker'
 
 export interface SavedReport extends Report { id: number; kind: string | null; note: string; example?: boolean }
-interface Stored { k: number; fair: boolean; must: string[]; never: string[]; reports: SavedReport[]; own: Centre[] | null; lang: Lang }
+interface Stored { k: number; fair: boolean; must: string[]; never: string[]; reports: SavedReport[]; own: Centre[] | null }
 
-const KEY = 'nine-to-one/1'
-const fresh = (): Stored => ({ k: 20, fair: true, must: [], never: [], reports: [], own: null, lang: 'en' })
+const KEY = `within-reach/1/${place.key}`
+const fresh = (): Stored => ({ k: 20, fair: true, must: [], never: [], reports: [], own: null })
 function restore(): Stored {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? 'null')
@@ -19,7 +19,7 @@ export const state: Stored = restore()
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)) } catch { /* private mode: keep working without saving */ } }
 
 export const centres = () => state.own ?? demoCentres
-export const unionLimit = () => Math.max(2, Math.ceil(state.k * 0.15))
+export const unionLimit = () => areaLimit(state.k, new Set(centres().map(c => c.area)).size)
 export const maxBudget = () => Math.min(60, centres().length)
 
 export let result: Answer | null = null

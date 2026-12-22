@@ -1,12 +1,10 @@
-import { digits, place, tr, type Key } from './i18n'
-import { state } from './state'
+import { say, type Key } from './words'
 
+export { say }
 export const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!
 export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
-export const say = (k: Key, v?: Record<string, string | number>) => tr(k, state.lang, v)
 export const t = (k: Key, v?: Record<string, string | number>) => esc(say(k, v))
-export const num = (n: number) => digits(Math.round(n), state.lang)
-export const named = (id: string) => place(id, state.lang)
+export const num = (n: number) => String(Math.round(n))
 
 let fade = 0
 export function toast(text: string, stay = false) {
