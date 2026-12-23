@@ -64,7 +64,7 @@ async function share() {
 
 export async function start(first: Stop) {
   $('#map').setAttribute('aria-label', t('mapLabel', { p: place.name }))
-  $('#legend').innerHTML = (['Open', 'Closed', 'Water', 'Home', 'Report'] as const).map(k => `<span><i class="l-${k.toLowerCase()}"></i>${t(`leg${k}`)}</span>`).join('')
+  $('#legend').innerHTML = (['Open', 'Risk', 'Closed', 'Water', 'Home', 'Report'] as const).map(k => `<span class="k-${k.toLowerCase()}"><i class="l-${k.toLowerCase()}"></i>${t(`leg${k}`)}</span>`).join('')
   $('#stops').innerHTML = STEPS.map((s, i) => `<button data-go="${s}"><i>${i + 1}</i><span>${t(`stop_${s}`)}</span></button>`).join('')
   document.querySelectorAll<HTMLElement>('#stops button, #askany').forEach(b => { b.onclick = () => { play('tap'); go(b.dataset.go as Stop) } })
   $('#where').textContent = `${place.name}, ${place.country}`

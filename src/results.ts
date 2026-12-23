@@ -50,7 +50,7 @@ export function startResults() {
   if (!result) return
   const real = state.counts.filter(c => !c.sample), example = real.length < 3, walks = new Map(result.plan.perCentre.map(c => [c.id, c.meanWalk]))
   const counts = example ? sampleMonth(result.plan) : real, m = addUp(counts, walks), weak = m.rows.filter(r => r.rate < TARGET).slice(0, 4), cost = result.plan.chosen.length * state.cost
-  const facts: Record<string, string> = { centres: num(m.rows.length), places: num(m.rows.length * 25), attendance: pct(m.rate), young: pct(m.young), older: pct(m.older), checks: num(m.checks), minutes: num(m.minutes), cost: money(cost), place: place.name, ...(weak.length ? { visit: weak.slice(0, 3).map(r => r.id).join(', ') } : {}) }
+  const facts: Record<string, string> = { centres: num(m.rows.length), places: num(m.rows.length * 25), attendance: pct(m.rate), young: pct(m.young), older: pct(m.older), checks: num(m.checks), minutes: `${num(m.minutes)} minutes`, cost: money(cost), place: place.name, ...(weak.length ? { visit: weak.slice(0, 3).map(r => r.id).join(', ') } : {}) }
   $('#results').innerHTML = `<h2>${t('resTitle')}</h2><p class="${example ? 'warn' : 'sub'}">${t(example ? 'resExample' : 'resReal', { n: num(counts.length) })}</p>
     <p class="big"><b>${pct(m.rate)}</b><span>${t('resRate')}</span></p>${line(m)}
     <div class="bars"><div class="evenly"><span>${t('resYoung')}</span><i style="--w:${m.young}"></i><b>${pct(m.young)}</b></div><div class="evenly"><span>${t('resOlder')}</span><i style="--w:${m.older}"></i><b>${pct(m.older)}</b></div></div><p class="sub">${t('resYoungWhy')}</p>
@@ -60,24 +60,26 @@ export function startResults() {
     <div class="stack"><button id="rescsv">${t('resCsv')}</button><button id="nextyear">${t('resNext')}</button></div>`
   $('#rescsv').onclick = () => download(`mornings-${place.name}.csv`, toCsv([['centre', 'date', 'enrolled', 'here', 'at_home_or_coming', 'not_known', 'ages_1_2_here', 'ages_1_2_enrolled', 'minutes_until_known', 'made_up'], ...counts.map(c => [c.c, c.d, c.e, c.h, c.w, c.q + c.l, c.y[0], c.y[1], c.m ?? '', c.sample ? 'yes' : 'no'])]))
   $('#nextyear').onclick = () => resultsTo.plan()
-  $('#letform').onsubmit = e => { e.preventDefault(); void letter($<HTMLInputElement>('#letlang').value.trim() || 'English', facts, example) }
+  $('#letform').onsubmit = e => { e.preventDefault(); void letter($<HTMLInputElement>('#letlang').value.trim() || 'English', facts, example, m.rate < TARGET) }
   ama(say('resAma'))
 }
 export const resultsTo = { plan: () => {} }
 
+const day = (d?: string) => (d ? new Date(`${d}T12:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }) : '')
 /** Daily attendance, with the target as a dashed line. */
 function line(m: Month) {
-  const W = 340, H = 96, n = m.daily.length, x = (i: number) => (n > 1 ? (i / (n - 1)) * (W - 8) + 4 : W / 2), y = (v: number) => H - 6 - v * (H - 16)
+  const W = 340, H = 104, low = Math.min(0.5, ...m.daily.map(d => Math.floor(d.rate * 10) / 10)), n = m.daily.length, x = (i: number) => (n > 1 ? (i / (n - 1)) * (W - 8) + 4 : W / 2), y = (v: number) => H - 8 - ((v - low) / (1 - low)) * (H - 18)
   return `<svg class="chart" viewBox="0 0 ${W} ${H + 18}" role="img" aria-label="${t('resChart', { n, a: pct(Math.min(...m.daily.map(d => d.rate))), b: pct(Math.max(...m.daily.map(d => d.rate))) })}">
     <line x1="4" x2="${W - 4}" y1="${y(TARGET)}" y2="${y(TARGET)}" class="goal"/><text x="4" y="${y(TARGET) - 6}">${t('resGoal')}</text>
+    <text x="${W - 4}" y="${y(1) + 4}" text-anchor="end">100%</text><text x="${W - 4}" y="${y(low) + 2}" text-anchor="end">${pct(low)}</text>
     <polyline points="${m.daily.map((d, i) => `${x(i).toFixed(1)},${y(d.rate).toFixed(1)}`).join(' ')}"/>${m.daily.map((d, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(d.rate).toFixed(1)}" r="3"><title>${d.d}: ${pct(d.rate)}</title></circle>`).join('')}
-    <text x="4" y="${H + 14}">${m.daily[0]?.d ?? ''}</text><text x="${W - 4}" y="${H + 14}" text-anchor="end">${m.daily[n - 1]?.d ?? ''}</text></svg>`
+    <text x="4" y="${H + 14}">${day(m.daily[0]?.d)}</text><text x="${W - 4}" y="${H + 14}" text-anchor="end">${day(m.daily[n - 1]?.d)}</text></svg>`
 }
 
-async function letter(language: string, facts: Record<string, string>, sample: boolean) {
+async function letter(language: string, facts: Record<string, string>, sample: boolean, below: boolean) {
   const out = $('#letout'); out.innerHTML = `<p class="busy">${t('letBusy')}</p>`
   try {
-    const r = await fetch('/api/write', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ job: 'letter', language, facts: Object.keys(facts), sample }), signal: AbortSignal.timeout(55_000) })
+    const r = await fetch('/api/write', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ job: 'letter', language, facts: Object.keys(facts), sample, below }), signal: AbortSignal.timeout(55_000) })
     const j = await r.json().catch(() => ({ error: `Error ${r.status}` })); if (!r.ok) throw new Error(j.error); if (!$('#letout')) return
     const plain = String(j.text).replace(/\{(\w+)\}/g, (_, k) => facts[k] ?? ''), rich = esc(j.text).replace(/\{(\w+)\}/g, (_, k) => `<mark>${esc(facts[k] ?? '')}</mark>`)
     $('#letout').innerHTML = `<div class="letter" dir="auto">${rich.split(/\n+/).map(x => `<p>${x}</p>`).join('')}</div><p class="sub">${t('letNote')}</p><div class="row"><button class="primary" id="letcopy">${t('letCopy')}</button></div>`

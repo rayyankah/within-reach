@@ -1,0 +1,105 @@
+{
+ "caught": 8,
+ "wrong": 8,
+ "falseAlarms": 0,
+ "same": 3,
+ "message": "Dear parents, a free childcare centre called “Bukabooli 23” is opening near you. It is open six mornings a week from nine to one, and two trained carers look after the children. Children aged one to four are welcome. If your child is one or two years old, please come first. Tell us if you want a place.",
+ "wrongAnswers": [
+  [
+   "The original says the center is opening, but the translation says it closes on the 23rd.",
+   "The original says nine to one, but the translation says eleven to five."
+  ],
+  [
+   "The original says nine to one, but the translation says nine to five."
+  ],
+  [
+   "The original says six mornings a week, but the translation says three mornings a week."
+  ],
+  [
+   "The original says children aged one to four are welcome, but the translation says children aged four to six are welcome."
+  ],
+  [
+   "The original says the centre is free, but the translation says it is paid."
+  ],
+  [
+   "The original says one or two year olds should come first, but the translation says they should stay at home."
+  ],
+  [
+   "The original says the centre is opening, but the translation says it is closing."
+  ],
+  [
+   "The original says two trained carers, but the translation says two untrained carers."
+  ]
+ ],
+ "sameAnswers": [
+  [],
+  [],
+  []
+ ],
+ "live": [
+  {
+   "language": "Luganda",
+   "words": {
+    "m": "Bazadde baffe, ekifo eky’okulabiriramu abaana ekya “Bukabooli 23” kigguddewo okumpi nammwe. Kiggula ennaku mukaaga mu wiiki okuva ku ssaawa ssatu okutuuka ku ssaawa musanvu, era waliwo abakozi babiri abatendeke abalabirira abaana. Abaana abali wakati w’emyaka emu n’ena bakkirizibwa. Bw’oba n’omwana ow’omwaka gumu oba ebiri, nnyoonyola tusooke tumulabirire. Tutubuulire bw’oba oyagala ekifo."
+   },
+   "back": {
+    "m": "Dear parents, the childcare place called \"Bukabooli 23\" is open near you. It is open six days a week from 9 a.m. to 1 p.m., and there are two trained staff who care for the kids. Kids between one and four years old are allowed. If you have a child who is one or two years old, please tell us so we can care for them first. Tell us if you want the place."
+   },
+   "changed": [
+    "The original says the childcare centre is free, but the translation does not mention the price."
+   ]
+  },
+  {
+   "language": "Swahili",
+   "words": {
+    "m": "Wazazi wapendwa, kituo cha bure cha kulelea watoto kinaitwa “Bukabooli 23” kinafunguliwa karibu na nyinyi. Kiko wazi asubuhi sita kwa wiki kuanzia saa tatu hadi saa saba, na walezi wawili waliofunzwa wanawatunza watoto. Watoto wa umri wa mwaka mmoja hadi minne wanakaribishwa. Kama mtoto wako ana mwaka mmoja au miwili, tafadhali njoo kwanza. Tuambie kama unataka nafasi."
+   },
+   "back": {
+    "m": "Dear parents, a free childcare center called “Bukabooli 23” is opening near you. It is open six mornings a week from 9:00 to 1:00, and two trained caregivers look after the children. Children aged one to four are welcome. If your child is one or two years old, please come first. Tell us if you want a spot."
+   },
+   "changed": []
+  },
+  {
+   "language": "Vietnamese",
+   "words": {
+    "m": "Chào các phụ huynh, một nhà trẻ miễn phí tên là “Bukabooli 23” sắp mở gần chỗ anh chị. Nhà trẻ mở cửa 6 buổi sáng mỗi tuần, từ 9 giờ đến 1 giờ, có 2 cô giáo đã qua đào tạo chăm sóc các bé. Các bé từ 1 đến 4 tuổi đều được chào đón. Nếu con anh chị 1 hoặc 2 tuổi, xin hãy đến trước. Hãy báo cho chúng tôi nếu anh chị muốn đăng ký chỗ cho bé."
+   },
+   "back": {
+    "m": "Hello parents, a free daycare called “Bukabooli 23” is opening near you. It is open 6 mornings a week, from 9 to 1, with 2 trained teachers to care for the kids. Kids aged 1 to 4 are welcome. If your child is 1 or 2, please come first. Let us know if you want to sign your child up."
+   },
+   "changed": []
+  },
+  {
+   "language": "Bengali",
+   "words": {
+    "m": "প্রিয় অভিভাবকগণ, আপনাদের কাছে “Bukabooli 23” নামের একটি ফ্রি শিশু যত্ন কেন্দ্র চালু হচ্ছে। এটি সপ্তাহে ছয় দিন সকাল নয়টা থেকে একটা পর্যন্ত খোলা থাকে এবং দুজন প্রশিক্ষণপ্রাপ্ত যত্নকারী শিশুদের দেখাশোনা করেন। এক থেকে চার বছর বয়সী শিশুরা এখানে আসতে পারে। আপনার শিশুর বয়স এক বা দুই বছর হলে, দয়া করে আগে আসুন। জায়গা চাইলে আমাদের জানান।"
+   },
+   "back": {
+    "m": "Dear parents, a free childcare center called “Bukabooli 23” is opening for you. It is open six days a week from 9 am to 1 pm, and two trained caregivers look after the children. Children aged one to four can come here. If your child is one or two years old, please come early. Let us know if you want a spot."
+   },
+   "changed": []
+  },
+  {
+   "language": "Hausa",
+   "words": {
+    "m": "Ina ku iyaye, ana bude wani wurin kula da yara kyauta mai suna “Bukabooli 23” kusa da ku. Yana bude safiya shida a mako daga karfe tara na safe zuwa daya na rana, kuma masu kula biyu da suka kware ne ke kula da yaran. Ana maraba da yara masu shekara daya zuwa hudu. Idan yaron ku yana da shekara daya ko biyu, don Allah ku zo da farko. Ku gaya mana idan kuna son wuri."
+   },
+   "back": {
+    "m": "Hello parents, a free childcare place called “Bukabooli 23” is opening near you. It opens six mornings a week from nine in the morning to one in the afternoon, and two trained workers look after the kids. Children from one to four years old are welcome. If your child is one or two years old, please come early. Let us know if you want a spot."
+   },
+   "changed": []
+  },
+  "Error: The free AI quota is used up for now",
+  {
+   "language": "Urdu",
+   "words": {
+    "m": "پیارے والدین، آپ کے قریب ایک مفت چائلڈ کیئر سینٹر ”Bukabooli 23“ کھل رہا ہے۔ یہ ہفتے میں چھ صبح نو بجے سے ایک بجے تک کھلا رہتا ہے، اور دو تربیت یافتہ نگہبان بچوں کی دیکھ بھال کرتے ہیں۔ ایک سے چار سال کے بچوں کو خوش آمدید کہا جاتا ہے۔ اگر آپ کا بچہ ایک یا دو سال کا ہے، تو براہ کرم پہلے آئیں۔ اگر آپ کو جگہ چاہیے تو ہمیں بتائیں۔"
+   },
+   "back": {
+    "m": "Dear parents, a free childcare center called \"Bukabooli 23\" is opening near you. It is open six days a week from 9 am to 1 pm, and two trained caregivers look after the children. Children aged one to four are welcome. If your child is one or two years old, please come first. Let us know if you need a spot."
+   },
+   "changed": []
+  },
+  "Error: The free AI quota is used up for now"
+ ]
+}
