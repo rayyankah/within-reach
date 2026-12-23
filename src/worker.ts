@@ -3,7 +3,7 @@ import { applyReports, type Home, type Report } from './reports'
 import { assign, buildProblem, evenSpread, solve, VERSIONS, type Cell, type Centre, type Options, type Plan, type Problem } from './solver'
 
 export interface Setup { type: 'setup'; cells: Cell[]; homes: Home[]; radius: number }
-export interface Ask { type: 'plan'; id: number; version: string; centres: Centre[]; reports: Report[]; opt: Options }
+export interface Ask { type: 'plan'; id: number; version: string; scale: number; centres: Centre[]; reports: Report[]; opt: Options }
 export interface Answer { type: 'plan'; id: number; plan: Plan; nearChildren: number; ranks: number[] }
 export interface Even { type: 'even'; id: number; near: number; walk: number; plan: Plan | null }
 /** Extra questions about the same homes: score these sites, or solve with other options. */
@@ -36,7 +36,7 @@ function typicalEven(p: Problem) {
 
 function answer(ask: Ask) {
   if (!problem || ask.version !== version) {
-    problem = buildProblem(applyReports(base, homes, ask.reports, radius), ask.centres, ask.opt)
+    problem = buildProblem(applyReports(ask.scale === 1 ? base : base.map(c => ({ ...c, near: c.near * ask.scale, other: c.other * ask.scale })), homes, ask.reports, radius), ask.centres, ask.opt)
     version = ask.version
   }
   const p = problem

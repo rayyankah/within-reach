@@ -3,14 +3,14 @@ import { buildNotes, cells, homes, nearMetres, toLngLat, toXY, unionAt } from '.
 import { closePopup, flyTo, popup, showAll } from './map'
 import { place } from './places'
 import type { CentreResult } from './solver'
-import { centres, even, firm, maxBudget, replan, result, save, state, unionLimit } from './state'
+import { centres, counted, even, firm, maxBudget, replan, result, save, scale, state, unionLimit } from './state'
 import { $, count, download, esc, money, num, say, t, toast } from './ui'
 import type { Key } from './words'
 
 const reason = (c: CentreResult) => t('why', { p: Math.round(c.places), n: Math.round(c.near), w: Math.round(c.meanWalk), r: Math.round(c.reachable) })
 const FIRM = 7 // of 9 versions
 
-export interface Actions { five: () => void; report: () => void; photo: () => void; examples: () => void; share: () => void }
+export interface Actions { find: () => void; five: () => void; report: () => void; photo: () => void; examples: () => void; share: () => void }
 
 /** Build the plan and report screens once; refresh() then fills in numbers without losing focus. */
 export function buildPanel(act: Actions) {
@@ -28,14 +28,19 @@ export function buildPanel(act: Actions) {
     <div class="row"><button class="link" id="template">${t('template')}</button><button class="link" id="demo">${t('backDemo')}</button></div><p id="fileNote" class="warn" role="status" hidden></p>
     <label class="check"><input type="checkbox" id="fair"> ${t('fair', { a: place.area })}<small id="fairNote"></small></label></details>
   <details class="unknown"><summary>${t('unknown')}</summary><ul><li id="u1"></li>${(['u2', 'u3', 'u4', 'u5'] as Key[]).map(k => `<li>${t(k)}</li>`).join('')}</ul><p class="who">${t('who')}</p><p class="sub">${t('kept')}</p></details>`
-  const kids = cells.reduce((n, c) => n + c.near + c.other, 0), near = cells.reduce((n, c) => n + c.near, 0)
+  const beside = cells.reduce((n, c) => n + c.near, 0), low = buildNotes?.low || buildNotes?.guessed
   $('#find').innerHTML = `<h2>${esc(place.name)}${place.country ? `, ${esc(place.country)}` : ''}</h2>
-  <dl class="facts"><div><dt>${num(homes.length)}</dt><dd>${t('fHomes')}</dd></div><div><dt>${num(kids)}</dt><dd>${t('fKids')}</dd></div><div class="hot"><dt>${num(near)}</dt><dd>${t('fNear', { m: nearMetres })}</dd></div></dl>
+  <dl class="facts"><div><dt>${num(homes.length)}</dt><dd>${t('fHomes')}</dd></div><div><dt id="fkids"></dt><dd>${t('fKids')} <button class="link" id="fix">${t('fix')}</button></dd></div><div class="hot"><dt id="fnear"></dt><dd>${t('fNear', { m: nearMetres })}</dd></div></dl>
+  ${low ? `<p class="warn" id="lowkids">${t('fLow')}</p>` : ''}<form id="fixform" class="row" hidden><label class="lang">${t('fixAsk')}<input id="fixn" type="number" min="10" max="900000" required></label><button class="primary">${t('fixGo')}</button><button type="button" class="link" id="fixno">${t('fixNo')}</button><p class="sub">${t('fixWhy')}</p></form>
   <p>${place.live ? t('fLive', { r: buildNotes?.real ?? 0, y: buildNotes?.yards ?? 0 }) : `${esc(place.story)} <a href="${place.url}" target="_blank" rel="noopener">${esc(place.source)}</a>`}</p><i id="go-find"></i>
   <h3>${t('report')}</h3><p>${t('reportLead')}</p>
   <div class="ways"><button id="w1"><svg viewBox="0 0 24 24"><rect x="8.500" y="2" width="7" height="12" rx="3.500"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg><b>${t('way1')}</b><span>${t('way1b')}</span></button><button id="w2"><svg viewBox="0 0 24 24"><path d="M9 4L7.500 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-3.500L15 4z"/><circle cx="12" cy="13" r="4"/></svg><b>${t('way2')}</b><span>${t('way2b')}</span></button></div>
   <div class="row"><button class="link" id="sample">${t('sample')}</button><button class="link" id="clear"></button></div><p class="sub" id="sampleNote">${t('sampleNote')}</p><ul id="marks" class="list"></ul>`
 
+  const figures = () => { $('#fkids').textContent = num(counted * scale()); $('#fnear').textContent = num(beside * scale()); $('#fixno').hidden = !state.kids; if ($('#lowkids')) $('#lowkids').hidden = !!state.kids }
+  const fixed = (n: number | null) => { state.kids = n; $('#fixform').hidden = true; figures(); act.find(); void replan() }
+  figures(); $('#fix').onclick = () => { const f = $('#fixform'); f.hidden = !f.hidden; if (!f.hidden) $('#fixn').focus() }
+  $('#fixform').onsubmit = e => { e.preventDefault(); fixed(Math.round(+$<HTMLInputElement>('#fixn').value)) }; $('#fixno').onclick = () => fixed(null)
   const slider = $<HTMLInputElement>('#k')
   slider.oninput = () => { state.k = +slider.value; $('#kout').textContent = num(state.k); void replan() }
   $<HTMLInputElement>('#each').oninput = e => { state.cost = Math.min(100_000, Math.max(1, +(e.target as HTMLInputElement).value || 1)); save(); bill() }

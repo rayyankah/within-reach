@@ -12,8 +12,8 @@ describe('building a map anywhere', () => {
   })
   it('knows which buildings could lend a room', () => { expect(kindOf('elementary_school')).toBe('school'); expect(kindOf('bar')).toBeNull(); expect(kindOf('casino')).toBeNull() })
   it('keeps one of two sites that stand on the same spot, and no more than asked for', () => {
-    const site = (name: string, lon: number) => ({ name, lon, lat: 0, kind: 'school', rank: 1 }) as any, d = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1]) * 111_320
-    expect(tidySites([site('A', 0), site('B', 0.00001), site('C', 0.02)], d as any, 10).length).toBe(2); expect(tidySites(Array.from({ length: 30 }, (_, i) => site('s' + i, i * 0.02)), d as any, 12).length).toBe(12)
+    const site = (name: string, lon: number) => ({ name, at: [lon, 0] as [number, number], kind: 'school', rank: 1 }), d = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1]) * 111_320
+    expect(tidySites([site('A', 0), site('B', 0.00001), site('C', 0.02)], d, 10).length).toBe(2); expect(tidySites(Array.from({ length: 30 }, (_, i) => site('s' + i, i * 0.02)), d, 12).length).toBe(12)
   })
   it('runs every job even when there are more jobs than lanes', async () => { const seen: number[] = []; await pool(Array.from({ length: 23 }, (_, i) => async () => i), 4, r => { seen.push(r) }); expect(seen.sort((a, b) => a - b)).toEqual(Array.from({ length: 23 }, (_, i) => i)) })
 })

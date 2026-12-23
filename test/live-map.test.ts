@@ -49,7 +49,7 @@ describe('photos', () => {
 })
 
 describe('plan link', () => {
-  const s = { k: 12, fair: false, must: ['Thị trấn 1'], never: ['b'], reports: [{ id: 9, x: 120.4, y: -33, fenced: 'no' as const, children: 3, kind: 'ditch', note: 'Rahima’s yard', example: false }] }
+  const s = { k: 12, fair: false, kids: 5200, must: ['Thị trấn 1'], never: ['b'], reports: [{ id: 9, x: 120.4, y: -33, fenced: 'no' as const, children: 3, kind: 'ditch', note: 'Rahima’s yard', example: false }] }
   it('brings the plan back, but never carries the note', () => {
     const back = fromLink(toLink(s))
     expect(back).toMatchObject({ k: 12, fair: false, must: ['Thị trấn 1'], never: ['b'] })

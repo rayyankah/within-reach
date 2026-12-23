@@ -15,7 +15,7 @@ import { place, placeQuery } from './places'
 import { addReports, fromPhoto, openSheet, showReport } from './report-sheet'
 import { resultsTo, startResults } from './results'
 import { play, setSound, sound } from './sound'
-import { centres, onResult, replan, result, state, type SavedReport } from './state'
+import { centres, onResult, replan, result, scale, state, type SavedReport } from './state'
 import { $, num, t, toast } from './ui'
 import { say } from './words'
 
@@ -24,6 +24,9 @@ export const STEPS = ['find', 'plan', 'open', 'day', 'results'] as const
 export type Stop = typeof STEPS[number] | 'try' | 'morning' | 'ask'
 const PARENT: Partial<Record<Stop, Stop>> = { try: 'plan', morning: 'plan' }
 let at: Stop | null = null
+
+/** What Ama says on the first step. */
+function greet() { const near = cells.reduce((n, c) => n + c.near, 0) * scale(); ama(state.reports.length ? say('reportAma2') : say(near < 1 ? 'findAma0' : 'findAma', { p: place.name, n: num(near) })) }
 
 /** Move to one step. Each one sets up the map for what it shows. */
 export function go(to: Stop) {
@@ -38,7 +41,7 @@ export function go(to: Stop) {
   showView(null)
   if (to === 'plan' && result) { showAll(); ama(say('planAma', { k: state.k, n: num(result.plan.near) })) }
   if (to === 'find') showRisk(true)
-  if (to === 'find') { showView({ chosen: [] }); showAll(); const near = cells.reduce((n, c) => n + c.near, 0); ama(state.reports.length ? say('reportAma2') : say(near < 1 ? 'findAma0' : 'findAma', { p: place.name, n: num(near) })) }
+  if (to === 'find') { showView({ chosen: [] }); showAll(); greet() }
   if (to === 'open') startOpen()
   if (to === 'results') startResults()
   if (to === 'ask') startAsk()
@@ -72,7 +75,7 @@ export async function start(first: Stop) {
   $('#sound').onclick = () => { setSound(!sound); speaker(); play('tap') }; speaker()
   $('#toast .row').innerHTML = `<button class="link" id="here">${t('here')}</button><button class="link" id="stop">${t('cancel')}</button>`
   $('#stop').onclick = () => { givePoint(null); toast('') }
-  buildPanel({ five: () => go('try'), report: openSheet, photo: () => openPhoto(), examples: () => void examples(), share: () => void share() })
+  buildPanel({ find: greet, five: () => go('try'), report: openSheet, photo: () => openPhoto(), examples: () => void examples(), share: () => void share() })
   photoTo.map = s => { if (at !== 'find') go('find'); fromPhoto(s) }
   askDo.morning = () => go('morning'); askDo.examples = examples
   // Each stop ends with the way to the next one.

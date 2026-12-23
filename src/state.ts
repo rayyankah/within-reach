@@ -8,12 +8,12 @@ import type { Work } from './work'
 import type { Answer, Ask, Even, Firmness, Job, Setup, SideAnswer, SideAsk } from './worker'
 
 export interface SavedReport extends Report { id: number; kind: string | null; note: string; example?: boolean }
-interface Stored { k: number; fair: boolean; must: string[]; never: string[]; reports: SavedReport[]; own: Centre[] | null; cost: number; rainAt: number; work: Record<string, Work>; counts: Count[] }
+interface Stored { k: number; fair: boolean; must: string[]; never: string[]; reports: SavedReport[]; own: Centre[] | null; cost: number; rainAt: number; work: Record<string, Work>; counts: Count[]; kids: number | null }
 
 /** What one centre cost to run for a year in a study of 1,554 centres in rural Bangladesh, in 2015 US dollars (Injury Epidemiology, 2021). */
 export const COST = 416
 const KEY = `within-reach/1/${place.key}`
-const fresh = (): Stored => ({ k: 20, fair: true, must: [], never: [], reports: [], own: null, cost: COST, rainAt: 35, work: {}, counts: [] })
+const fresh = (): Stored => ({ k: 20, fair: true, must: [], never: [], reports: [], own: null, cost: COST, rainAt: 35, work: {}, counts: [], kids: null })
 function restore(): Stored {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? 'null')
@@ -22,6 +22,10 @@ function restore(): Stored {
 }
 export const state: Stored = { ...restore(), ...fromLink(location.hash) }
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)) } catch { /* private mode: keep working without saving */ } }
+
+/** Children aged 1 to 4 on the map before anybody corrected the number, and what one of them stands for after a correction. */
+export const counted = cells.reduce((n, c) => n + c.near + c.other, 0)
+export const scale = () => (state.kids ? state.kids / counted : 1)
 
 export const centres = () => state.own ?? demoCentres
 export const unionLimit = () => areaLimit(state.k, new Set(centres().map(c => c.area)).size)
@@ -58,6 +62,6 @@ export function replan(): Promise<Answer> {
   const list = centres(), index = new Map(list.map((c, i) => [c.id, i])), pick = (ids: string[]) => ids.flatMap(n => index.get(n) ?? [])
   const opt: Options = { ...DEFAULTS, k: Math.min(state.k, list.length), areaCap: state.fair ? unionLimit() : 1e9, must: pick(state.must), never: pick(state.never) }
   const reports = state.reports.map(({ x, y, fenced, children }) => ({ x, y, fenced, children }))
-  worker.postMessage({ type: 'plan', id: ++id, version: JSON.stringify([reports, list]), centres: list, reports, opt } satisfies Ask)
+  worker.postMessage({ type: 'plan', id: ++id, version: JSON.stringify([reports, list, state.kids]), scale: scale(), centres: list, reports, opt } satisfies Ask)
   return new Promise(ok => { waiting.push(ok) })
 }

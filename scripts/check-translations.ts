@@ -15,7 +15,7 @@ const SAME = [
   'Dear mothers and fathers, a free nursery named Bukabooli 23 is starting close to your home. It opens from nine until one on six mornings each week. Two trained carers take care of the children. We welcome children from one to four years old. Please come first if your child is one or two. Tell us if you would like a place.',
   M,
 ]
-const LANGS = ['Luganda', 'Swahili', 'Vietnamese', 'Bengali', 'Hausa', 'Khmer', 'Urdu', 'Spanish']
+const LANGS = (process.argv[2] ?? 'Luganda,Swahili,Vietnamese,Bengali,Hausa,Khmer,Urdu,Spanish').split(',')
 const all = async <A, B>(l: A[], f: (a: A) => Promise<B>, n = 4) => { const out: B[] = []; let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < l.length) { const j = i++; for (let k = 0; ; k++) try { out[j] = await f(l[j]); break } catch (e) { if (k > 2) { out[j] = String(e) as B; break } await new Promise(r => setTimeout(r, 2500)) } } })); return out }
 const [wrong, same, live] = await Promise.all([all(WRONG, w => compare({ m: M }, { m: w }, key, run), 2), all(SAME, w => compare({ m: M }, { m: w }, key, run), 1), all(LANGS, async l => ({ language: l, ...(await translate(l, { m: M }, key, undefined, true)) }), 2)])
 const result = { caught: wrong.filter(w => Array.isArray(w) && w.length).length, wrong: WRONG.length, falseAlarms: same.filter(w => !Array.isArray(w) || w.length).length, same: SAME.length, message: M, wrongAnswers: wrong, sameAnswers: same, live }

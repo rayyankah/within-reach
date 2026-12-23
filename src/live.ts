@@ -9,7 +9,7 @@ export type Ring = [number, number][]
 export interface Bundle {
   area: { origin: [number, number]; kx: number; ky: number; nearMetres: number; unions: { name: string; ring: Ring; c: [number, number] | null }[]; cells: number[][]; centres: { id: string; x: number; y: number; u: number; kind?: string }[] }
   homes: number[][]; ponds: Ring[]; corners: Ring; water: string
-  notes?: { homes: number; children: number; guessed: boolean; real: number; yards: number; satellite: boolean }
+  notes?: { homes: number; children: number; guessed: boolean; low: boolean; from: 'hrsl' | 'worldpop' | 'guess'; real: number; yards: number; satellite: boolean }
 }
 export type Stage = 'homes' | 'water' | 'children' | 'sites'
 export interface Box { x0: number; y0: number; n: number; west: number; east: number; north: number; south: number } // n x n tiles at zoom 14
@@ -95,6 +95,16 @@ async function raster(service: string, box: Box, w: number, h: number, extra: Re
 const YEAR = 1577836800000 // 2020, the newest year this service has
 const sum = (a: Iterable<number>) => { let t = 0; for (const v of a) t += v; return t }
 export interface People { w: number; h: number; people: Float32Array; share: number }
+/** First choice: children under five counted in 30 m squares (Meta and CIESIN). It has no layer for ages 1 to 4, so four fifths are used. */
+export const source = { children: async (box: Box): Promise<{ w: number; h: number; kids: number[] }> => {
+  const { west, south, east, north } = box, r = await fetch('/api/children', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ west, south, east, north }), signal: AbortSignal.timeout(25_000) })
+  if (!r.ok) throw new Error(`children ${r.status}`); return r.json()
+} }
+async function counted(box: Box): Promise<People> {
+  const c = await source.children(box); if (!c.kids.length || sum(c.kids) < 5) throw new Error('not counted here')
+  return { w: c.w, h: c.h, people: Float32Array.from(c.kids), share: 0.8 }
+}
+/** Second choice: WorldPop's older estimate of everybody, and the share who are aged 1 to 4. */
 async function people(box: Box): Promise<People> {
   const w = Math.round((box.east - box.west) / 0.00083333), h = Math.round((box.north - box.south) / 0.00083333), kw = Math.max(2, Math.round(w / 10)), kh = Math.max(2, Math.round(h / 10))
   const age = (sex: string) => raster('WorldPop_Population_Cohorts_1km', box, kw, kh, { mosaicRule: JSON.stringify({ multidimensionalDefinition: [{ variableName: `${sex} age 1.00 to 4.99 years`, dimensionName: 'StdTime', values: [YEAR] }] }) })
@@ -156,6 +166,8 @@ export async function build(lon: number, lat: number, on: (s: Stage, n: number) 
   const lon0 = (box.west + box.east) / 2, lat0 = (box.north + box.south) / 2, kx = 111320 * Math.cos((lat0 * Math.PI) / 180), ky = 110574
   const xy = (p: [number, number]) => ({ x: (p[0] - lon0) * kx, y: (p[1] - lat0) * ky }), metres = (a: [number, number], b: [number, number]) => Math.hypot((a[0] - b[0]) * kx, (a[1] - b[1]) * ky)
 
+  const kidsReady = counted(box).catch(() => null) // asked for now, used after the water
+
   // 2. Water: shapes people drew, small canals and streams, and what the satellites saw.
   const PX = 1100, wide = (box.east - box.west) * kx, tall = (box.north - box.south) * ky, map = new WaterMap(PX, Math.round((PX * tall) / wide), wide / PX)
   const px = (p: [number, number]): [number, number] => [((p[0] - box.west) / (box.east - box.west)) * map.w, ((box.north - p[1]) / (box.north - box.south)) * map.h]
@@ -175,8 +187,9 @@ export async function build(lon: number, lat: number, on: (s: Stage, n: number) 
   map.spread()
 
   // 3. Children, shared out over the homes.
-  let kids: Float64Array, guessed = false
-  try { kids = kidsPerHome(homes, box, await people(box)) } catch { guessed = true; kids = new Float64Array(homes.length).fill(0.4) }
+  let kids: Float64Array, from: 'hrsl' | 'worldpop' | 'guess' = 'hrsl'
+  const crowd = await kidsReady ?? (from = 'worldpop', await people(box).catch(() => null))
+  if (crowd) kids = kidsPerHome(homes, box, crowd); else { from = 'guess'; kids = new Float64Array(homes.length).fill(0.4) }
   const near = homes.map(h => map.at(...px(h))), cellAt = new Map<string, number>(), cells: { n: number; x: number; y: number; near: number; other: number }[] = []
   const rows = homes.map((h, i) => {
     const { x, y } = xy(h), key = `${Math.floor(x / 110)},${Math.floor(y / 110)}`; let c = cellAt.get(key); if (c === undefined) { c = cells.length; cellAt.set(key, c); cells.push({ n: 0, x: 0, y: 0, near: 0, other: 0 }) }
@@ -224,7 +237,7 @@ export async function build(lon: number, lat: number, on: (s: Stage, n: number) 
   return {
     area: { origin: [lon0, lat0], kx, ky, nearMetres: NEAR, unions, cells: cells.map(c => [Math.round(c.x), Math.round(c.y), r1(c.near), r1(c.other)]), centres },
     homes: rows, ponds: [], corners: [[box.west, box.north], [box.east, box.north], [box.east, box.south], [box.west, box.south]], water: paint(map),
-    notes: { homes: homes.length, children: Math.round(sum(kids)), guessed, real: real.length, yards, satellite: !!sat },
+    notes: { homes: homes.length, children: Math.round(sum(kids)), guessed: from === 'guess', low: sum(kids) / homes.length < 0.12, from, real: real.length, yards, satellite: !!sat },
   }
 }
 
