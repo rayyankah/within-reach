@@ -1,15 +1,16 @@
 // Step 4: the office's view of one morning. Counts come from the caregivers' phones; until a centre is open, an example shows how it works.
 import { ama } from './ama'
+import { line as privateLine, post, type Line } from './desk'
 import { clock, CUTOFF, OPENS, readCount, SPOT, today, type Count } from './kit'
 import { isRunning, ring, run, scene, setScene, setTime, type Scene } from './life'
 import { toLngLat } from './data'
 import { closePopup, map, showAll, showView } from './map'
 import { openMessage } from './message'
-import { kitUrl, phone } from './open'
+import { code, kitUrl, phone } from './open'
 import { place } from './places'
 import { play } from './sound'
 import { rng } from './solver'
-import { centres, result, save, state } from './state'
+import { centres, deskKey, result, save, state } from './state'
 import { $, esc, num, t, toast } from './ui'
 import { isRisky, tomorrow } from './weather'
 import { say } from './words'
@@ -40,13 +41,14 @@ export function dayScene(open: number[]): { scene: Scene; cases: Case[] } {
 export function startDay() {
   closePopup(); on = true; const o = openSlots(); slots = o.slots; example = o.example
   $('#day').innerHTML = `<h2>${t('dayTitle')}</h2><p class="${example ? 'warn' : 'sub'}">${t(example ? 'dayExample' : 'dayReal', { n: slots.length })}</p>
-    <div class="phonecall"><p>${t('phoneLead')}</p><button class="primary" id="hold">${t('phoneOpen')}</button></div><div id="live"></div>
+    <div id="live"></div><div class="phonecall"><p>${t('phoneLead')}</p><button class="primary" id="hold">${t('phoneOpen')}</button>
+      <div class="kitbox own">${code(sampleUrl(centres().findIndex(c => c.id === caller())))}<p><b>${t('ownPhone')}</b> ${t('ownPhoneLead')} <a id="ownopen" href="${sampleUrl(centres().findIndex(c => c.id === caller()))}" target="_blank" rel="noopener">${t('ownOpen')}</a></p></div></div>
     ${example ? `<div id="clocks"><p class="clock" id="dclock" aria-hidden="true">9:00</p><div class="play"><button class="round" id="dplay"></button><input type="range" id="dscrub" min="0" max="1000" value="0" aria-label="${t('mornScrub')}"></div>
     <div class="two"><p class="gold"><b id="din">0</b><span>${t('dayIn')}</span></p><p class="red"><b id="dout">0</b><span>${t('dayOut')}</span></p></div><ul class="list feed" id="feed" aria-live="polite"></ul></div>` : '<ul class="list feed" id="feed" aria-live="polite"></ul>'}
     <section id="rain" class="rain"></section>
     <details><summary>${t('dayLink')}</summary><p class="sub">${t('dayLinkNote')}</p><form id="linkform" class="row"><input id="linkbox" aria-label="${t('dayLink')}" autocomplete="off"><button class="soft">${t('dayAdd')}</button></form></details>
     <button class="primary onward" id="toresults">${t('on_day')}</button>`
-  $('#hold').onclick = () => phone.show(centres()[result!.plan.chosen[slots[0]]].id)
+  $('#hold').onclick = () => phone.show(caller())
   $('#toresults').onclick = () => dayTo.next()
   $('#linkform').onsubmit = e => { e.preventDefault(); const c = readCount($<HTMLInputElement>('#linkbox').value); if (c) { addCount(c); $<HTMLInputElement>('#linkbox').value = '' } else toast(say('dayBad')) }
   if (example) {
@@ -56,8 +58,11 @@ export function startDay() {
     showView({ chosen: result!.plan.chosen }); showAll(); setScene(s); setTime(0); run(true, tick); paint(); face()
     ama(say('dayAma'))
   } else { s = null; showView({ chosen: slots.map(x => result!.plan.chosen[x]) }); showAll(); feed(); ama(say('dayAma2')) }
-  void drawRain(); drawLive()
+  void drawRain(); drawLive(); void look()
 }
+/** The centre whose example phone a visitor can hold. */
+const caller = () => centres()[result!.plan.chosen[slots[0]]].id
+const sampleUrl = (i: number) => kitUrl(i).replace('/centre/#', '/centre/?sample#')
 export const dayTo = { next: () => {} }
 export function stopDay() { on = false; run(false); setScene(null) }
 
@@ -102,17 +107,47 @@ export function addCount(c: Count) {
 export function listen() {
   addEventListener('storage', e => {
     if (e.key !== SPOT || !e.newValue) return
-    const was = live; live = JSON.parse(e.newValue) as Count; if (!on) return
-    drawLive(); const c = centres().find(q => q.id === live!.c); if (!c) return
-    if (live.t >= OPENS + CUTOFF && live.q + live.l > 0) ring(c.x, c.y, 'red'); else if (was && was.q + was.l > 0 && live.q + live.l === 0) { ring(c.x, c.y, 'gold'); play('good') }
+    show(JSON.parse(e.newValue) as Count)
   })
+  setInterval(() => void look(), 3000)
   addEventListener('message', e => { if (e.origin === location.origin && e.data?.count) { live = e.data.count as Count; drawLive(); toast(say('dayGot', { c: live.c })) } })
+}
+
+/** Put the newest count on the screen: red while nobody knows where a child is, gold when everyone is found. */
+function show(c: Count) {
+  const was = live?.c === c.c ? live : null; live = c; if (!on) return
+  drawLive(); const at = centres().find(q => q.id === c.c); if (!at) return
+  if (c.t >= OPENS + CUTOFF && c.q + c.l > 0) ring(at.x, at.y, 'red'); else if (was && was.q + was.l > 0 && c.q + c.l === 0) { ring(at.x, at.y, 'gold'); play('good') }
+}
+// ---- counts that come in by themselves from phones that scanned a code ----
+let office: Line | null = null, stamp = '', asking = false, turn = 0
+const opened = new Map<string, string>()
+/** Ask the letter box every three seconds while the morning is on screen, and now and then while a centre is open. */
+async function look() {
+  const real = centres().filter(c => state.work[c.id]?.open).map(c => c.id); turn++
+  if (asking || document.hidden || !state.desk || !result || !(on || (real.length && turn % 6 === 0))) return
+  asking = true
+  try {
+    office ??= await privateLine(deskKey()); const ids = [...new Set([...(on ? [caller()] : []), ...real])], slots = await Promise.all(ids.map(office.slot))
+    const j = await post({ room: office.room, since: stamp, slots }); if (j.stamp) stamp = j.stamp
+    for (const [i, s] of slots.entries()) {
+      const box = j.boxes[s]; if (!box || opened.get(s) === box) continue; opened.set(s, box)
+      const c = readCount(await office.unlock(ids[i], box) ?? ''); if (!c || c.c !== ids[i]) continue
+      if (c.sample) { if (!on) continue; if (live?.c !== c.c) hear(c.c) } else { state.counts = [...state.counts.filter(q => !(q.c === c.c && q.d === c.d)), c].slice(-2000); save(); if (on && !example) feed() }
+      show(c)
+    }
+  } catch { /* no connection: ask again in a moment */ }
+  asking = false
+}
+/** The first message from a visitor's own phone. */
+function hear(id: string) {
+  const c = centres().find(q => q.id === id)!; run(false); face(); setScene(null); map.flyTo({ center: toLngLat(c.x, c.y), zoom: 14 }); play('good'); ama(say('ownAma', { c: id })); $('#panel').scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 /** A phone beside the map, showing exactly what a caregiver sees. */
 export function showPhone(id: string) {
   const i = centres().findIndex(c => c.id === id); if (i < 0) return
-  const src = kitUrl(i).replace('/centre/#', '/centre/?sample#')
+  const src = sampleUrl(i)
   if (innerWidth <= 820) { window.open(src, '_blank'); return }
   const c = centres()[i]; run(false); face(); setScene(null); document.body.classList.add('phoning'); live = null
   map.flyTo({ center: toLngLat(c.x, c.y), zoom: 14, offset: [150, 20] })

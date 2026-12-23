@@ -16,5 +16,7 @@ const sat = [['Mayuge', 'satellite-check-mayuge'], ['Sherpur Sadar', 'satellite-
 const water = `| Size of hand-drawn water | ${sat.map(s => `${s[0]}: seen of drawn`).join(' | ')} |\n|---|${sat.map(() => '---|').join('')}\n` +
   sat[0][1].map((q: any, i: number) => `| ${q.size.replace(/^./, (c: string) => c.toUpperCase()).replace('m2', 'm²')} | ${sat.map(s => (s[1][i].drawn ? `${s[1][i].seen} of ${s[1][i].drawn}` : 'none drawn')).join(' | ')} |`).join('\n')
 let md = fs.readFileSync('README.md', 'utf8')
-for (const [k, v] of Object.entries({ results, exact, water })) { const m = new RegExp(`(<!-- ${k} -->)[\\s\\S]*?(<!-- /${k} -->)`); if (!m.test(md)) throw new Error(k); md = md.replace(m, (_, a, b) => `${a}\n${v}\n${b}`) }
-fs.writeFileSync('README.md', md); console.log(results + '\n\n' + exact + '\n\n' + water)
+const cell = (q: any) => `${q.water} (${q.walk} m)`
+const simple = `| Place | Spread evenly | Busiest sites first | Sorted by children beside water | Within Reach |\n|---|---|---|---|---|\n` + json('results/simple-rules.json').map((q: any) => `| ${q.place} | ${cell(q.even)} | ${cell(q.busiest)} | ${cell(q.waterFirst)} | **${cell(q.plan)}** |`).join('\n')
+for (const [k, v] of Object.entries({ results, exact, water, simple })) { const m = new RegExp(`(<!-- ${k} -->)[\\s\\S]*?(<!-- /${k} -->)`); if (!m.test(md)) throw new Error(k); md = md.replace(m, (_, a, b) => `${a}\n${v}\n${b}`) }
+fs.writeFileSync('README.md', md); console.log([results, exact, water, simple].join('\n\n'))

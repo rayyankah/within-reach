@@ -1,5 +1,5 @@
 // Keeps the caregiver's page working without a connection. Only /centre/ registers this, and only the files that page needs are kept.
-const NAME = 'centre-1'
+const NAME = 'centre-2'
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(NAME), page = await fetch('/centre/', { cache: 'reload' }), html = await page.clone().text()
   await c.put('/centre/', page)

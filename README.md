@@ -17,7 +17,7 @@ That is why this app does not stop at the map.
 1. **Find.** Type any place. The app builds a map from open data in about 12 to 20 seconds: every mapped home, estimates of how many small children live there, water, and the schools, halls and places of worship that could be asked for a room. Homes beside water are red. People can report a pond that the map missed, by speaking or typing in their own language, or with a photo. If you know the real number of children, you can correct the estimate.
 2. **Choose.** Set the budget and the planner picks the centres that reach the most children beside water, with a reason for each one and the cost for a year. You can overrule it. You can also play a short game first, where you try to pick five centres yourself.
 3. **Get ready.** A chosen building is not a safe centre yet, so each one gets a list to work through: the room, the gate, the water, two trained carers and the families. AI looks for water that a child could reach in a photo of the yard, and each thing it finds becomes a step on the list. It also writes the invitation in the parents' language. When everything is done, the caregiver scans a code and gets the register on a phone.
-4. **Every morning.** The caregiver taps each child who arrives. At half past nine the phone lists the children who are missing, with the youngest ones who live beside water first. The caregiver calls the family. If nobody answers, someone goes to look, starting with the water, and the clock runs until the child is safe. The morning cannot be closed while a child is unaccounted for. The page works without internet, in twelve languages. The office sees numbers and never a name.
+4. **Every morning.** The caregiver taps each child who arrives. At half past nine the phone lists the children who are missing, with the youngest ones who live beside water first. The caregiver calls the family. If nobody answers, someone goes to look, starting with the water, and the clock runs until the child is safe. The morning cannot be closed while a child is unaccounted for. The page works without internet, in twelve languages. Each new count goes to the office by itself within a few seconds, or as soon as there is a connection again. It is locked on the phone, so the office sees numbers, the server sees nothing it can read, and nobody else sees a name.
 5. **Report.** After a month the app shows how many children came, how the youngest compare with the others, and which centres need a visit first. AI drafts a letter to the people who pay for the centres, with gaps that the app fills with the real counts.
 
 You can also ask a question in any language at any step, such as "Is 30 much better than 20?".
@@ -71,16 +71,31 @@ An exact solver (HiGHS) proves the best score any plan could reach under the sam
 
 On 23 December 2026 I opened these in the app as a visitor would. The sites are real buildings on open maps, or groups of homes that have none nearby.
 
-| Place | Mapped homes | Children beside water | Spread evenly | Within Reach |
-|---|---|---|---|---|
-| Kisumu, Kenya | 55,522 | 1,034 | 135 | **466** |
-| Thatta, Pakistan | 33,696 | 395 | 49 | **256** |
-| Iquitos, Peru | 63,812 | 343 | 94 | **256** |
-| Porto-Novo, Benin | 116,915 | 973 | 82 | **407** |
-| Dhaka, Bangladesh | 85,421 | 11,660 | 407 | **500** |
-| Butterworth, Malaysia | 54,055 | 12,430 | 375 | **500** |
+| Place | Mapped homes | Children beside water | Spread evenly | Busiest sites first | Within Reach |
+|---|---|---|---|---|---|
+| Kisumu, Kenya | 55,522 | 1,034 | 134 | 104 | **473** |
+| Porto-Novo, Benin | 116,915 | 973 | 77 | 162 | **409** |
+| Thatta, Pakistan | 33,696 | 395 | 49 | 26 | **256** |
+| Iquitos, Peru | 63,812 | 343 | 94 | 8 | **256** |
+| Dhaka, Bangladesh | 85,421 | 11,660 | 409 | 431 | **500** |
+| Butterworth, Malaysia | 54,055 | 12,432 | 374 | 489 | **500** |
 
-Twenty centres, about 500 places, average of 200 even spreads (`results/live-places.json`). In Dhaka and Butterworth so many children live beside water that almost any choice does well. In Iquitos the app itself warns that the child number looks too low for so many homes.
+Twenty centres, about 500 places, average of 200 even spreads (`results/live-places.json`). As long as the open data stays the same, the app builds the same map for the same town every time, so you can type any of these and check the numbers. In Dhaka and Butterworth so many children live beside water that almost any choice does well. In Iquitos the app itself warns that the child number looks too low for so many homes.
+
+### What does the planner add to a simple list?
+
+Someone could sort the sites by how many children beside water live near each one, and open the first twenty. That list needs this app's map, and it is the strongest simple rule I could think of. Both follow the same limit for each area. The number is places for children beside water, with the average walk after it.
+
+<!-- simple -->
+| Place | Spread evenly | Busiest sites first | Sorted by children beside water | Within Reach |
+|---|---|---|---|---|
+| Kisumu, Kenya | 134 (167 m) | 104 (82 m) | 433 (223 m) | **473 (204 m)** |
+| Sherpur Sadar, Bangladesh | 94 (213 m) | 280 (204 m) | 316 (239 m) | **319 (224 m)** |
+| Mayuge, Uganda | 5 (180 m) | 0 (136 m) | 42 (200 m) | **41 (147 m)** |
+| Tam Nong, Vietnam | 271 (254 m) | 487 (196 m) | 486 (197 m) | **496 (192 m)** |
+<!-- /simple -->
+
+So most of the gain comes from knowing who lives beside water. In Kisumu the planner then adds 40 more of these places and makes the average walk 19 metres shorter. In Mayuge and Tam Nong the list does as well as the plan. In Sherpur Sadar the list and the plan both lose places to the limit for each area. Without the limit the plan reaches 391 and the list 381, and the limit can be switched off in the app (`scripts/simple-rules.ts`).
 
 ### Can the child numbers be trusted?
 
@@ -158,7 +173,7 @@ The map, the planner, the checklist, the register and the report work without a 
 | Small ponds | OpenStreetMap contributors, through Overture Maps | ODbL |
 | Homes, sites, water shapes and names, live places | Overture Maps, newest release, read in the browser | ODbL and CDLA Permissive 2.0 |
 | Water from satellites, live places | Global Surface Water, European Commission Joint Research Centre, 1984 to 2021, 30 m | Free to use with credit |
-| Place search | Photon by komoot, with OpenStreetMap data | ODbL |
+| Place search | Open-Meteo, with GeoNames data. Photon by komoot, with OpenStreetMap data, when the first is down or doesn't know the name | CC BY 4.0, ODbL |
 | Tomorrow's rain | Open-Meteo | CC BY 4.0 |
 | Water, prepared places | Contains modified Copernicus Sentinel data, four dates per place, Oct 2025 to Aug 2026 | Copernicus terms |
 | Globe | Natural Earth | Public domain |
@@ -183,10 +198,12 @@ The photo in `docs/images/photo.jpg` is a still from a Pexels video by khanhhoan
 - The advice to look in the water first comes from the American Academy of Pediatrics, which writes about pools ([healthychildren.org](https://www.healthychildren.org/English/safety-prevention/at-play/pages/pool-dangers-drowning-prevention-when-not-swimming-time.aspx)). The app applies it to open water.
 - The caregiver page was translated by AI and translated back as a check. Native speakers have not read it yet.
 - Live maps read Overture's public tile files, which Overture makes mainly for its own map viewer. A programme that relies on this app should keep its own copy of them.
+- Counts from the phones pass through a short-lived cache at Vercel, which may drop one early. The phone shows when its count was sent, and it can still send the count as a message.
+- If the open map service is down, a new town cannot be built. Kisumu then opens from a saved copy, and the screen says so. The three prepared places always work.
 - The AI has a free limit for each minute and each day. When it is used up, the app says so, and every step can still be done by hand.
 
 ## Privacy
 
-Children's names stay on the caregiver's phone. The office gets numbers only. There are no accounts, no analytics and no database. The [privacy page](PRIVACY.md) lists everything that leaves the device.
+Children's names stay on the caregiver's phone. The office gets numbers only, locked with a key that the server never receives. There are no accounts, no analytics and no database of children. The [privacy page](PRIVACY.md) lists everything that leaves the device.
 
 Built with help from AI coding tools. Code: MIT.

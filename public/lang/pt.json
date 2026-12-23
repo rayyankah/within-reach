@@ -48,7 +48,9 @@
   "morning": "Manhã",
   "offline": "Esta página funciona sem internet.",
   "count": "Bom dia. Esta é a contagem de {centre}: {n} de {t} crianças estão aqui.",
-  "sms": "Bom dia. {child} não chegou ao {centre} hoje. {child} está com você? Por favor, responda agora."
+  "sms": "Bom dia. {child} não chegou ao {centre} hoje. {child} está com você? Por favor, responda agora.",
+  "wired": "O escritório tem esta contagem. Foi enviada às {time}.",
+  "unwired": "Não há ligação. A contagem vai para o escritório sozinha mais tarde."
  },
  "back": {
   "here": "{n} of {t} children are here",
@@ -97,6 +99,8 @@
   "morning": "Morning",
   "offline": "This page works without internet.",
   "count": "Good morning. This is the count for {centre}: {n} of {t} children are here.",
-  "sms": "Good morning. {child} did not arrive at {centre} today. Is {child} with you? Please reply now."
+  "sms": "Good morning. {child} did not arrive at {centre} today. Is {child} with you? Please reply now.",
+  "wired": "The office has this count. It was sent at {time}.",
+  "unwired": "There is no connection. The count will go to the office by itself later."
  }
 }

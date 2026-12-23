@@ -48,7 +48,9 @@
   "morning": "الصباح",
   "offline": "هذه الصفحة تعمل بدون إنترنت.",
   "count": "صباح الخير. هذا هو العدد من {centre}: {n} من {t} أطفال هنا.",
-  "sms": "صباح الخير. {child} لم يصل إلى {centre} اليوم. هل {child} معك؟ يرجى الإجابة الآن."
+  "sms": "صباح الخير. {child} لم يصل إلى {centre} اليوم. هل {child} معك؟ يرجى الإجابة الآن.",
+  "wired": "المكتب عنده هذا العدد. تم الإرسال الساعة {time}.",
+  "unwired": "ما فيه شبكة. العدد راح يوصل للمكتب لوحده بعدين."
  },
  "back": {
   "here": "{n} of {t} children are here",
@@ -97,6 +99,8 @@
   "morning": "Morning",
   "offline": "This page works without internet.",
   "count": "Good morning. This is the count from {centre}: {n} of {t} children are here.",
-  "sms": "Good morning. {child} did not arrive at {centre} today. Is {child} with you? Please reply now."
+  "sms": "Good morning. {child} did not arrive at {centre} today. Is {child} with you? Please reply now.",
+  "wired": "The office has this issue. Sent at {time}.",
+  "unwired": "No signal. The issue will reach the office on its own later."
  }
 }

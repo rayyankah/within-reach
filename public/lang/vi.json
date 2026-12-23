@@ -48,7 +48,9 @@
   "morning": "Buổi sáng",
   "offline": "Trang này hoạt động không cần internet.",
   "count": "Chào buổi sáng. Đây là số liệu từ {centre}: {n} trong {t} trẻ đã đến.",
-  "sms": "Chào buổi sáng. {child} chưa đến {centre} hôm nay. {child} có đang ở với bạn không? Vui lòng trả lời ngay."
+  "sms": "Chào buổi sáng. {child} chưa đến {centre} hôm nay. {child} có đang ở với bạn không? Vui lòng trả lời ngay.",
+  "wired": "Văn phòng có số liệu này. Nó đã được gửi lúc {time}.",
+  "unwired": "Không có kết nối. Số liệu sẽ tự gửi đến văn phòng sau."
  },
  "back": {
   "here": "{n} of {t} children have arrived",
@@ -97,6 +99,8 @@
   "morning": "Morning",
   "offline": "This page works without internet.",
   "count": "Good morning. Here is the data from {centre}: {n} of {t} children have arrived.",
-  "sms": "Good morning. {child} has not arrived at {centre} today. Is {child} with you? Please reply now."
+  "sms": "Good morning. {child} has not arrived at {centre} today. Is {child} with you? Please reply now.",
+  "wired": "The office has this data. It was sent at {time}.",
+  "unwired": "No connection. The data will send to the office later."
  }
 }

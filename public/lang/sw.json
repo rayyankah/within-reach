@@ -48,7 +48,9 @@
   "morning": "Asubuhi",
   "offline": "Ukurasa huu unafanya kazi bila intaneti.",
   "count": "Habari za asubuhi. Hii ni idadi kutoka {centre}: {n} kati ya watoto {t} wapo hapa.",
-  "sms": "Habari za asubuhi. {child} hajafika {centre} leo. Je, {child} yuko na wewe? Tafadhali jibu sasa."
+  "sms": "Habari za asubuhi. {child} hajafika {centre} leo. Je, {child} yuko na wewe? Tafadhali jibu sasa.",
+  "wired": "Ofisi ina hesabu hii. Imetumwa saa {time}.",
+  "unwired": "Hakuna mtandao. Hesabu itajipeleka ofisini baadaye."
  },
  "back": {
   "here": "{n} of {t} children are here",
@@ -97,6 +99,8 @@
   "morning": "Morning",
   "offline": "This page works without internet.",
   "count": "Good morning. This is the count from {centre}: {n} of {t} children are here.",
-  "sms": "Good morning. {child} has not arrived at {centre} today. Is {child} with you? Please reply now."
+  "sms": "Good morning. {child} has not arrived at {centre} today. Is {child} with you? Please reply now.",
+  "wired": "The office has this count. It was sent at {time}.",
+  "unwired": "There is no internet. The count will go to the office later."
  }
 }

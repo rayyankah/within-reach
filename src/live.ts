@@ -4,12 +4,13 @@
 import { VectorTile, type VectorTileFeature } from '@mapbox/vector-tile'
 import { PbfReader } from 'pbf'
 import { PMTiles } from 'pmtiles'
+import { sameCentre } from './places'
 
 export type Ring = [number, number][]
 export interface Bundle {
   area: { origin: [number, number]; kx: number; ky: number; nearMetres: number; unions: { name: string; ring: Ring; c: [number, number] | null }[]; cells: number[][]; centres: { id: string; x: number; y: number; u: number; kind?: string }[] }
   homes: number[][]; ponds: Ring[]; corners: Ring; water: string
-  notes?: { homes: number; children: number; guessed: boolean; low: boolean; from: 'hrsl' | 'worldpop' | 'guess'; real: number; yards: number; satellite: boolean }
+  notes?: { homes: number; children: number; guessed: boolean; low: boolean; from: 'hrsl' | 'worldpop' | 'guess'; real: number; yards: number; satellite: boolean; saved?: string }
 }
 export type Stage = 'homes' | 'water' | 'children' | 'sites'
 export interface Box { x0: number; y0: number; n: number; west: number; east: number; north: number; south: number } // n x n tiles at zoom 14
@@ -34,7 +35,7 @@ let newest: Promise<void> | null = null
 const renew = () => (newest ??= fetch('https://stac.overturemaps.org/catalog.json', { signal: AbortSignal.timeout(10_000) }).then(r => r.json()).then(j => { if (/^\d{4}-\d\d-\d\d\.\d+$/.test(j.latest) && j.latest !== release.name) { release.name = j.latest; archives.clear() } }))
 async function tile(theme: string, z: number, x: number, y: number, layers: string[]): Promise<Record<string, Shape[]>> {
   const get = () => { const a = archives.get(theme) ?? new PMTiles(`${TILES}/${release.name}/${theme}.pmtiles`); archives.set(theme, a); return a.getZxy(z, x, y) }
-  const got = await get().catch(() => new Promise(r => setTimeout(r, 700)).then(get)).catch(() => renew().then(get)) as Awaited<ReturnType<typeof get>>
+  const got = await get().catch(() => new Promise(r => setTimeout(r, 700)).then(get)).catch(() => renew().then(get)).catch(() => new Promise(r => setTimeout(r, 3000)).then(get)) as Awaited<ReturnType<typeof get>>
   const out: Record<string, Shape[]> = Object.fromEntries(layers.map(l => [l, []])); if (!got) return out
   const v = new VectorTile(new PbfReader(new Uint8Array(got.data)))
   for (const l of layers) {
@@ -138,7 +139,7 @@ const nameOf = (p: Record<string, any>): string => {
 /** The same school often appears twice. Keep the better named one within 80 m, then thin out until there are at most `most`. */
 export function tidySites(list: Site[], metres: (a: [number, number], b: [number, number]) => number, most: number): Site[] {
   const out: Site[] = []
-  for (const s of [...list].sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name))) if (!out.some(o => metres(o.at, s.at) < 80)) out.push(s)
+  for (const s of [...list].sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name) || a.at[0] - b.at[0] || a.at[1] - b.at[1])) if (!out.some(o => metres(o.at, s.at) < 80)) out.push(s)
   for (let gap = 120; out.length > most; gap += 40) for (let i = out.length - 1; i > 0 && out.length > most; i--) if (out.some((o, j) => j < i && metres(o.at, out[i].at) < gap)) out.splice(i, 1)
   return out
 }
@@ -166,6 +167,7 @@ export async function build(lon: number, lat: number, on: (s: Stage, n: number) 
     if (homes.length > ENOUGH) break
   }
   if (homes.length < 30) throw new Error('few-homes')
+  homes.sort((a, b) => a[0] - b[0] || a[1] - b[1]) // tiles arrive in any order; sorted, the same town always gives the same numbers
   const lon0 = (box.west + box.east) / 2, lat0 = (box.north + box.south) / 2, kx = 111320 * Math.cos((lat0 * Math.PI) / 180), ky = 110574
   const xy = (p: [number, number]) => ({ x: (p[0] - lon0) * kx, y: (p[1] - lat0) * ky }), metres = (a: [number, number], b: [number, number]) => Math.hypot((a[0] - b[0]) * kx, (a[1] - b[1]) * ky)
 
@@ -230,7 +232,7 @@ export async function build(lon: number, lat: number, on: (s: Stage, n: number) 
   // 5. Nine parts, each named after the biggest settlement in it.
   const used = new Set<string>(), unions = COMPASS.map((c, i) => {
     const w = box.west + ((i % 3) * (box.east - box.west)) / 3, e = w + (box.east - box.west) / 3, n = box.north - (Math.floor(i / 3) * (box.north - box.south)) / 3, s = n - (box.north - box.south) / 3
-    const best = names.filter(q => q.at[0] > w && q.at[0] <= e && q.at[1] > s && q.at[1] <= n && !used.has(q.name)).sort((a, b) => a.big - b.big)[0], name = best?.name ?? c; used.add(name)
+    const best = names.filter(q => q.at[0] > w && q.at[0] <= e && q.at[1] > s && q.at[1] <= n && !used.has(q.name)).sort((a, b) => a.big - b.big || a.name.localeCompare(b.name))[0], name = best?.name ?? c; used.add(name)
     return { name, ring: [[w, n], [e, n], [e, s], [w, s]] as Ring, c: [(w + e) / 2, (n + s) / 2] as [number, number] }
   })
   const partOf = (p: [number, number]) => Math.min(2, Math.max(0, Math.floor(((p[0] - box.west) / (box.east - box.west)) * 3))) + 3 * Math.min(2, Math.max(0, Math.floor(((box.north - p[1]) / (box.north - box.south)) * 3)))
@@ -265,9 +267,24 @@ export const browserPaint: Paint = m => {
 
 export interface Found { name: string; region: string; country: string; lat: number; lon: number }
 /** Search by name with Photon, which is built on OpenStreetMap. */
-export async function search(q: string): Promise<Found[]> {
-  const r = await fetch(`https://photon.komoot.io/api/?${new URLSearchParams({ q, limit: '7', lang: 'en' })}&layer=city&layer=district&layer=locality&layer=county`, { signal: AbortSignal.timeout(12_000) })
-  if (!r.ok) throw new Error('search'); const j = await r.json(), seen = new Set<string>()
-  return (j.features as any[]).map(f => ({ name: f.properties.name as string, region: [f.properties.county, f.properties.state].filter(Boolean)[0] ?? '', country: f.properties.country ?? '', lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] }))
-    .filter(f => { const k = `${f.name}|${f.region}|${f.country}`; return f.name && !seen.has(k) && seen.add(k) }).slice(0, 5)
+/** Two free services know where places are. The second one is asked when the first is down or has never heard of the place. */
+const OUT = 6000, ask = async (url: string) => { const r = await fetch(url, { signal: AbortSignal.timeout(OUT) }); if (!r.ok) throw new Error('search'); return r.json() }
+/** Names typed in their own script are looked up in that language. */
+const tongue = (s: string) => (/[\u0980-\u09ff]/.test(s) ? 'bn' : /[\u0600-\u06ff]/.test(s) ? 'ar' : /[\u0400-\u04ff]/.test(s) ? 'ru' : /[\u4e00-\u9fff]/.test(s) ? 'zh' : 'en')
+const only = (list: Found[]) => { const seen = new Set<string>(); return list.map(sameCentre).filter(f => { const k = `${f.name}|${f.region}|${f.country}`; return f.name && !seen.has(k) && seen.add(k) }).slice(0, 5) }
+/** "Kisumu, Kenya" means Kisumu, with the places in Kenya first. */
+export async function meteo(q: string): Promise<Found[]> {
+  const [name, ...rest] = q.split(',').map(s => s.trim()).filter(Boolean), where = rest.join(' ').toLowerCase()
+  const j = await ask(`https://geocoding-api.open-meteo.com/v1/search?${new URLSearchParams({ name, count: where ? '50' : '10', language: tongue(name) })}`)
+  const list = ((j.results ?? []) as any[]).filter(f => /^(PPL|ADM)/.test(f.feature_code ?? 'PPL')).map((f): Found & { fits: boolean } => ({ name: f.name, region: f.admin1 && f.admin1 !== f.name ? f.admin1 : '', country: f.country ?? '', lat: f.latitude, lon: f.longitude, fits: !!where && [f.country, f.country_code, f.admin1, f.admin2].some(x => x && (where.includes(x.toLowerCase()) || x.toLowerCase().includes(where))) }))
+  const fit = list.filter(f => f.fits); return only((fit.length ? fit : list).map(({ fits: _, ...f }) => f))
+}
+export async function photon(q: string): Promise<Found[]> {
+  const j = await ask(`https://photon.komoot.io/api/?${new URLSearchParams({ q, limit: '7', lang: 'en' })}&layer=city&layer=district&layer=locality&layer=county`)
+  return only((j.features as any[]).map(f => ({ name: f.properties.name as string, region: [f.properties.county, f.properties.state].filter(Boolean)[0] ?? '', country: f.properties.country ?? '', lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] })))
+}
+export async function search(q: string, services = [meteo, photon]): Promise<Found[]> {
+  let answered = false
+  for (const s of services) try { const list = await s(q); answered = true; if (list.length) return list } catch { /* ask the next one */ }
+  if (!answered) throw new Error('search'); return []
 }

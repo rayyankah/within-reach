@@ -6,6 +6,7 @@ export interface Place {
   credit: string
   tease: string // one line on the opening screen
   live?: boolean
+  kept?: boolean // open the saved copy at once instead of building it
 }
 export const PLACES: Place[] = [
   {
@@ -27,6 +28,9 @@ export const PLACES: Place[] = [
     credit: 'Homes: Microsoft (ODbL). Areas: geoBoundaries, BBS, OCHA (CC BY 3.0 IGO).',
   },
 ]
+/** The six towns whose results are printed in the README. A search for one of them uses the same centre, so anyone gets the same map and can check the numbers. */
+export const MEASURED: [string, string, number, number][] = [['Kisumu', 'Kenya', -0.1029, 34.7542], ['Thatta', 'Pakistan', 24.7475, 67.9235], ['Iquitos', 'Peru', -3.7437, -73.2516], ['Porto-Novo', 'Benin', 6.4969, 2.6289], ['Dhaka', 'Bangladesh', 23.8103, 90.4125], ['Butterworth', 'Malaysia', 5.406, 100.35]]
+export const sameCentre = <T extends { name: string; country: string; lat: number; lon: number }>(f: T): T => { const m = MEASURED.find(m => m[0] === f.name && m[1] === f.country); return m ? { ...f, lat: m[2], lon: m[3] } : f }
 export let place: Place = PLACES[0]
 export const choosePlace = (p: Place) => { place = p }
 /** Called while a live map is being built, so the opening screen can show what has been found so far. */
@@ -38,10 +42,14 @@ export function livePlace(name: string, country: string, lat: number, lon: numbe
     credit: 'Homes, places and water shapes: Overture Maps, with OpenStreetMap, Google, Microsoft and Meta data (ODbL, CDLA Permissive). Children: WorldPop 2020 (CC BY 4.0). Satellite water: EC JRC and Google, 1984 to 2021.',
   }
 }
+/** The first button: a town that the app built, kept in public/data/saved so that it opens at once. */
+export const KISUMU: Place = { ...livePlace('Kisumu', 'Kenya', -0.1029, 34.7542), kept: true }
+const KISUMU_AT = `${KISUMU.lat.toFixed(4)},${KISUMU.lon.toFixed(4)}` // a shared or reloaded link to it opens at once too
 /** The part of the address that says which place is open. */
 export const placeQuery = (p = place) => (p.live ? `?${new URLSearchParams({ at: `${p.lat.toFixed(4)},${p.lon.toFixed(4)}`, name: p.name, country: p.country })}` : `?place=${p.key}`)
 export function placeFrom(query: string): Place | null {
   const q = new URLSearchParams(query), [lat, lon] = (q.get('at') ?? '').split(',').map(Number)
+  if (q.get('at') === KISUMU_AT) return KISUMU
   if (q.get('at') && Math.abs(lat) <= 80 && Math.abs(lon) <= 180) return livePlace((q.get('name') ?? '').slice(0, 60) || 'This place', (q.get('country') ?? '').slice(0, 40), lat, lon)
   return PLACES.find(p => p.key === q.get('place')) ?? null
 }

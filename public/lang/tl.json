@@ -48,7 +48,9 @@
   "morning": "Umaga",
   "offline": "Gumagana ang page na ito kahit walang internet.",
   "count": "Magandang umaga. Ito ang bilang mula sa {centre}: {n} sa {t} na bata ang narito.",
-  "sms": "Magandang umaga. Si {child} ay hindi pa dumarating sa {centre} ngayong araw. Kasama mo ba si {child}? Pakisagot po ngayon."
+  "sms": "Magandang umaga. Si {child} ay hindi pa dumarating sa {centre} ngayong araw. Kasama mo ba si {child}? Pakisagot po ngayon.",
+  "wired": "Nasa opisina ang bilang na ito. Ipinadala ito nang {time}.",
+  "unwired": "Walang koneksyon. Kusang mapupunta sa opisina ang bilang mamaya."
  },
  "back": {
   "here": "{n} out of {t} kids are here",
@@ -97,6 +99,8 @@
   "morning": "Morning",
   "offline": "This page works without the internet.",
   "count": "Good morning. Here is the count from {centre}: {n} out of {t} kids are here.",
-  "sms": "Good morning. {child} has not arrived at {centre} today. Is {child} with you? Please reply now."
+  "sms": "Good morning. {child} has not arrived at {centre} today. Is {child} with you? Please reply now.",
+  "wired": "This number is at the office. It was sent at {time}.",
+  "unwired": "No connection. The number will go to the office later on its own."
  }
 }

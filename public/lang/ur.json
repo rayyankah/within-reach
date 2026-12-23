@@ -48,7 +48,9 @@
   "morning": "صبح",
   "offline": "یہ صفحہ انٹرنیٹ کے بغیر کام کرتا ہے۔",
   "count": "صبح بخیر۔ یہ {centre} کی گنتی ہے: {n} میں سے {t} بچے یہاں موجود ہیں۔",
-  "sms": "صبح بخیر۔ {child} آج {centre} نہیں آیا۔ کیا {child} آپ کے پاس ہے؟ براہ کرم ابھی جواب دیں۔"
+  "sms": "صبح بخیر۔ {child} آج {centre} نہیں آیا۔ کیا {child} آپ کے پاس ہے؟ براہ کرم ابھی جواب دیں۔",
+  "wired": "دفتر میں یہ گنتی ہے۔ یہ {time} پر بھیجی گئی تھی۔",
+  "unwired": "کوئی رابطہ نہیں ہے۔ گنتی بعد میں خود بخود دفتر چلی جائے گی۔"
  },
  "back": {
   "here": "{t} out of {n} children are here.",
@@ -97,6 +99,8 @@
   "morning": "Morning",
   "offline": "This page works without internet.",
   "count": "Good morning. This is the count for {centre}: {t} out of {n} children are here.",
-  "sms": "Good morning. {child} did not come to {centre} today. Is {child} with you? Please reply now."
+  "sms": "Good morning. {child} did not come to {centre} today. Is {child} with you? Please reply now.",
+  "wired": "This count is in the office. It was sent at {time}.",
+  "unwired": "There is no connection. The count will go to the office by itself later."
  }
 }

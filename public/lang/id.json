@@ -48,7 +48,9 @@
   "morning": "Pagi",
   "offline": "Halaman ini bisa dipakai tanpa internet.",
   "count": "Selamat pagi. Ini jumlah anak dari {centre}: {n} dari {t} anak sudah hadir.",
-  "sms": "Selamat pagi. {child} belum datang di {centre} hari ini. Apakah {child} bersama Anda? Mohon jawab sekarang."
+  "sms": "Selamat pagi. {child} belum datang di {centre} hari ini. Apakah {child} bersama Anda? Mohon jawab sekarang.",
+  "wired": "Kantor punya hitungan ini. Dikirim pada {time}.",
+  "unwired": "Tidak ada koneksi. Hitungan akan terkirim sendiri ke kantor nanti."
  },
  "back": {
   "here": "{n} of {t} children are here",
@@ -97,6 +99,8 @@
   "morning": "Morning",
   "offline": "This page can be used without internet.",
   "count": "Good morning. This is the number of children from {centre}: {n} of {t} children are here.",
-  "sms": "Good morning. {child} has not arrived at {centre} today. Is {child} with you? Please reply now."
+  "sms": "Good morning. {child} has not arrived at {centre} today. Is {child} with you? Please reply now.",
+  "wired": "The office has this count. Sent at {time}.",
+  "unwired": "No connection. The count will send itself to the office later."
  }
 }

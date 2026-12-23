@@ -1,6 +1,6 @@
 {
  "measured": "2026-12-23",
- "note": "Built live from open data with satellite water, 20 centres, average of 200 even spreads",
+ "note": "Each town was typed into the search box and built live from open data with satellite water. 20 centres, about 500 places. Even is the average of 200 random spreads. The same town gives the same numbers every time.",
  "places": [
   {
    "place": "Kisumu",
@@ -8,54 +8,11 @@
    "homes": 55522,
    "children": 31951,
    "besideWater": 1034,
-   "plan": 466,
-   "even": 135,
-   "line": "Out of 500 places in all.",
-   "ready": 12.161
-  },
-  {
-   "place": "Thatta",
-   "country": "Pakistan",
-   "homes": 33696,
-   "children": 8988,
-   "besideWater": 395,
-   "plan": 256,
-   "even": 49,
-   "line": "Out of 498 places in all.",
-   "ready": 13.974
-  },
-  {
-   "place": "Iquitos",
-   "country": "Peru",
-   "homes": 63812,
-   "children": 4207,
-   "besideWater": 343,
-   "plan": 256,
-   "even": 94,
-   "line": "Out of 500 places in all.",
-   "ready": 12.399
-  },
-  {
-   "place": "Dhaka",
-   "country": "Bangladesh",
-   "homes": 85421,
-   "children": 81164,
-   "besideWater": 11660,
-   "plan": 500,
-   "even": 407,
-   "line": "Out of 500 places in all.",
-   "ready": 16.489
-  },
-  {
-   "place": "Butterworth",
-   "country": "Malaysia",
-   "homes": 54055,
-   "children": 21540,
-   "besideWater": 12430,
-   "plan": 500,
-   "even": 375,
-   "line": "Out of 500 places in all.",
-   "ready": 14.815
+   "even": 134,
+   "busiest": 104,
+   "plan": 473,
+   "walkPlan": 204,
+   "walkEven": 167
   },
   {
    "place": "Porto-Novo",
@@ -63,10 +20,59 @@
    "homes": 116915,
    "children": 40556,
    "besideWater": 973,
-   "plan": 407,
-   "even": 82,
-   "line": "Out of 500 places in all.",
-   "ready": 20.141
+   "even": 77,
+   "busiest": 162,
+   "plan": 409,
+   "walkPlan": 200,
+   "walkEven": 124
+  },
+  {
+   "place": "Thatta",
+   "country": "Pakistan",
+   "homes": 33696,
+   "children": 8988,
+   "besideWater": 395,
+   "even": 49,
+   "busiest": 26,
+   "plan": 256,
+   "walkPlan": 229,
+   "walkEven": 222
+  },
+  {
+   "place": "Iquitos",
+   "country": "Peru",
+   "homes": 63812,
+   "children": 4207,
+   "besideWater": 343,
+   "even": 94,
+   "busiest": 8,
+   "plan": 256,
+   "walkPlan": 226,
+   "walkEven": 202
+  },
+  {
+   "place": "Dhaka",
+   "country": "Bangladesh",
+   "homes": 85421,
+   "children": 81164,
+   "besideWater": 11660,
+   "even": 409,
+   "busiest": 431,
+   "plan": 500,
+   "walkPlan": 60,
+   "walkEven": 220
+  },
+  {
+   "place": "Butterworth",
+   "country": "Malaysia",
+   "homes": 54055,
+   "children": 21540,
+   "besideWater": 12432,
+   "even": 374,
+   "busiest": 489,
+   "plan": 500,
+   "walkPlan": 124,
+   "walkEven": 191
   }
  ]
 }

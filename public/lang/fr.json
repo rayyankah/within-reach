@@ -48,7 +48,9 @@
   "morning": "Matin",
   "offline": "Cette page fonctionne sans internet.",
   "count": "Bonjour. Voici le compte de {centre} : {n} sur {t} enfants sont là.",
-  "sms": "Bonjour. {child} n'est pas arrivé à {centre} aujourd'hui. {child} est-il avec vous ? Veuillez répondre maintenant."
+  "sms": "Bonjour. {child} n'est pas arrivé à {centre} aujourd'hui. {child} est-il avec vous ? Veuillez répondre maintenant.",
+  "wired": "Le bureau a ce compte. Il a été envoyé à {time}.",
+  "unwired": "Il n'y a pas de connexion. Le compte ira au bureau tout seul plus tard."
  },
  "back": {
   "here": "{n} out of {t} children are here",
@@ -97,6 +99,8 @@
   "morning": "Morning",
   "offline": "This page works without internet.",
   "count": "Hello. Here is the count for {centre}: {n} out of {t} children are here.",
-  "sms": "Hello. {child} did not arrive at {centre} today. Is {child} with you? Please reply now."
+  "sms": "Hello. {child} did not arrive at {centre} today. Is {child} with you? Please reply now.",
+  "wired": "The office has this bill. It was sent at {time}.",
+  "unwired": "There is no net. The bill will go to the office by itself later."
  }
 }

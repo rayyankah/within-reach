@@ -19,7 +19,7 @@ export function buildPanel(act: Actions) {
     <input id="k" type="range" min="1"><p class="sub" id="of"></p>
     <p class="cost"><b id="bill"></b> ${t('costA')} <label>$<input type="number" id="each" min="1" max="100000" aria-label="${t('costEach')}"></label> ${t('costB')}</p><p class="sub">${t('costWhy')} <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8555188/" target="_blank" rel="noopener">${t('costSrc')}</a></p></div>
   <div aria-live="polite"><p class="big"><b id="n1">0</b><span>${t('toWater')}</span></p>
-    <div class="bars"><div class="thePlan"><span>${t('plan')}</span><i id="b1"></i><b id="n1b"></b></div><div class="evenly"><span>${t('even')}</span><i id="b2"></i><b id="n2"></b></div></div>
+    <div class="bars"><div class="thePlan"><span>${t('plan')}</span><i id="b1"></i><b id="n1b"></b></div><div class="evenly"><span>${t('even')}</span><i id="b2"></i><b id="n2"></b></div><div class="evenly"><span>${t('busiest')}</span><i id="b3"></i><b id="n3"></b></div></div>
     <p class="sub"><span id="total"></span> <span id="walk"></span></p></div>
   <section id="yours"></section><i id="go-plan"></i><button class="link" id="playfive">${t('playFive')}</button>
   <details open><summary>${t('first')}</summary><p class="sub">${t('firmNote')}</p><ol class="list" id="list"></ol><h3>${t('nextUp')}</h3><ol class="list" id="nextList"></ol></details>
@@ -31,8 +31,8 @@ export function buildPanel(act: Actions) {
   const beside = cells.reduce((n, c) => n + c.near, 0), low = buildNotes?.low || buildNotes?.guessed
   $('#find').innerHTML = `<h2>${esc(place.name)}${place.country ? `, ${esc(place.country)}` : ''}</h2>
   <dl class="facts"><div><dt>${num(homes.length)}</dt><dd>${t('fHomes')}</dd></div><div><dt id="fkids"></dt><dd>${t('fKids')} <button class="link" id="fix">${t('fix')}</button></dd></div><div class="hot"><dt id="fnear"></dt><dd>${t('fNear', { m: nearMetres })}</dd></div></dl>
-  ${low ? `<p class="warn" id="lowkids">${t('fLow')}</p>` : ''}<form id="fixform" class="row" hidden><label class="lang">${t('fixAsk')}<input id="fixn" type="number" min="10" max="900000" required></label><button class="primary">${t('fixGo')}</button><button type="button" class="link" id="fixno">${t('fixNo')}</button><p class="sub">${t('fixWhy')}</p></form>
-  <p>${place.live ? t('fLive', { r: buildNotes?.real ?? 0, y: buildNotes?.yards ?? 0 }) : `${esc(place.story)} <a href="${place.url}" target="_blank" rel="noopener">${esc(place.source)}</a>`}</p><i id="go-find"></i>
+  ${buildNotes?.saved === 'down' ? `<p class="warn">${t('fSaved', { d: '23 December 2026' })}</p>` : ''}${low ? `<p class="warn" id="lowkids">${t('fLow')}</p>` : ''}<form id="fixform" class="row" hidden><label class="lang">${t('fixAsk')}<input id="fixn" type="number" min="10" max="900000" required></label><button class="primary">${t('fixGo')}</button><button type="button" class="link" id="fixno">${t('fixNo')}</button><p class="sub">${t('fixWhy')}</p></form>
+  <p>${place.live ? t(buildNotes?.saved ? 'fKept' : 'fLive', { d: '23 December 2026', r: buildNotes?.real ?? 0, y: buildNotes?.yards ?? 0 }) : `${esc(place.story)} <a href="${place.url}" target="_blank" rel="noopener">${esc(place.source)}</a>`}</p><i id="go-find"></i>
   <h3>${t('report')}</h3><p>${t('reportLead')}</p>
   <div class="ways"><button id="w1"><svg viewBox="0 0 24 24"><rect x="8.500" y="2" width="7" height="12" rx="3.500"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg><b>${t('way1')}</b><span>${t('way1b')}</span></button><button id="w2"><svg viewBox="0 0 24 24"><path d="M9 4L7.500 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-3.500L15 4z"/><circle cx="12" cy="13" r="4"/></svg><b>${t('way2')}</b><span>${t('way2b')}</span></button></div>
   <div class="row"><button class="link" id="sample">${t('sample')}</button><button class="link" id="clear"></button></div><p class="sub" id="sampleNote">${t('sampleNote')}</p><ul id="marks" class="list"></ul>`
@@ -74,8 +74,8 @@ export function refresh() {
   const slider = $<HTMLInputElement>('#k'); slider.max = String(maxBudget()); slider.value = String(state.k)
   $('#kout').textContent = num(state.k); $('#of').textContent = say('of', { n: list.length, p: place.name })
   bill(); if (document.activeElement !== $('#each')) $<HTMLInputElement>('#each').value = String(state.cost)
-  $('#b1').style.setProperty('--w', String(plan.near / scale)); $('#b2').style.setProperty('--w', String(even.near / scale))
-  count($('#n1'), plan.near); $('#n1b').textContent = num(plan.near); $('#n2').textContent = num(even.near)
+  $('#b1').style.setProperty('--w', String(plan.near / scale)); $('#b2').style.setProperty('--w', String(even.near / scale)); $('#b3').style.setProperty('--w', String(even.busy / scale))
+  count($('#n1'), plan.near); $('#n1b').textContent = num(plan.near); $('#n2').textContent = num(even.near); $('#n3').textContent = num(even.busy)
   $('#total').textContent = say('ofPlaces', { n: num(plan.places) })
   $('#walk').textContent = say('walkCost', { a: Math.round(plan.meanWalk), b: Math.round(even.walk) })
   $<HTMLInputElement>('#fair').checked = state.fair; $('#fairNote').textContent = state.fair ? say('fairNote', { a: place.area, n: unionLimit() }) : ''

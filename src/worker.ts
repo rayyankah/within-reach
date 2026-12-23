@@ -1,11 +1,11 @@
 // Planning runs here so the page never freezes while a slider moves.
 import { applyReports, type Home, type Report } from './reports'
-import { assign, buildProblem, evenSpread, solve, VERSIONS, type Cell, type Centre, type Options, type Plan, type Problem } from './solver'
+import { assign, buildProblem, busiestFirst, evenSpread, solve, VERSIONS, type Cell, type Centre, type Options, type Plan, type Problem } from './solver'
 
 export interface Setup { type: 'setup'; cells: Cell[]; homes: Home[]; radius: number }
 export interface Ask { type: 'plan'; id: number; version: string; scale: number; centres: Centre[]; reports: Report[]; opt: Options }
 export interface Answer { type: 'plan'; id: number; plan: Plan; nearChildren: number; ranks: number[] }
-export interface Even { type: 'even'; id: number; near: number; walk: number; plan: Plan | null }
+export interface Even { type: 'even'; id: number; near: number; walk: number; plan: Plan | null; busy: number }
 /** Extra questions about the same homes: score these sites, or solve with other options. */
 export type Job = { chosen: number[] } | { opt: Partial<Options> } | { even: number }
 export interface SideAsk { type: 'side'; id: number; jobs: Job[] }
@@ -48,7 +48,7 @@ function answer(ask: Ask) {
   // The plan is on screen now. The comparison and the nine versions follow in small steps.
   setTimeout(() => {
     if (ask.id !== latest) return
-    postMessage({ type: 'even', id: ask.id, ...typicalEven(p) } satisfies Even)
+    postMessage({ type: 'even', id: ask.id, ...typicalEven(p), busy: busiestFirst(p).near } satisfies Even)
   }, 0)
   // One version per turn, so a new request never waits for all nine.
   const counts = new Array(p.centres.length).fill(0)

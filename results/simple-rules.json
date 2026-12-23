@@ -1,0 +1,98 @@
+[
+ {
+  "place": "Kisumu, Kenya",
+  "childrenBesideWater": 1034,
+  "even": {
+   "water": 134,
+   "walk": 167,
+   "score": 606
+  },
+  "busiest": {
+   "water": 104,
+   "walk": 82,
+   "score": 622
+  },
+  "waterFirst": {
+   "water": 433,
+   "walk": 223,
+   "score": 1049
+  },
+  "plan": {
+   "water": 473,
+   "walk": 204,
+   "score": 1142
+  }
+ },
+ {
+  "place": "Sherpur Sadar, Bangladesh",
+  "childrenBesideWater": 2890,
+  "even": {
+   "water": 94,
+   "walk": 213,
+   "score": 522
+  },
+  "busiest": {
+   "water": 280,
+   "walk": 204,
+   "score": 795
+  },
+  "waterFirst": {
+   "water": 316,
+   "walk": 239,
+   "score": 828
+  },
+  "plan": {
+   "water": 319,
+   "walk": 224,
+   "score": 852
+  }
+ },
+ {
+  "place": "Mayuge, Uganda",
+  "childrenBesideWater": 314,
+  "even": {
+   "water": 5,
+   "walk": 180,
+   "score": 414
+  },
+  "busiest": {
+   "water": 0,
+   "walk": 136,
+   "score": 432
+  },
+  "waterFirst": {
+   "water": 42,
+   "walk": 200,
+   "score": 460
+  },
+  "plan": {
+   "water": 41,
+   "walk": 147,
+   "score": 485
+  }
+ },
+ {
+  "place": "Tam Nong, Vietnam",
+  "childrenBesideWater": 2563,
+  "even": {
+   "water": 271,
+   "walk": 254,
+   "score": 647
+  },
+  "busiest": {
+   "water": 487,
+   "walk": 196,
+   "score": 1184
+  },
+  "waterFirst": {
+   "water": 486,
+   "walk": 197,
+   "score": 1181
+  },
+  "plan": {
+   "water": 496,
+   "walk": 192,
+   "score": 1206
+  }
+ }
+]

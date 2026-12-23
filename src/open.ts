@@ -13,7 +13,7 @@ import { openPhoto, photoTo } from './photo'
 import { place, placeQuery } from './places'
 import { openCard } from './sheet'
 import { play } from './sound'
-import { centres, result, state } from './state'
+import { centres, deskKey, result, state } from './state'
 import { $, esc, num, t } from './ui'
 import { say, type Key } from './words'
 import { addTask, change, CHECKS, isReady, steps, workOf } from './work'
@@ -22,7 +22,7 @@ export const phone: { show: (id: string) => void } = { show: () => {} }
 /** The link that turns any phone into this centre's register. */
 export function kitUrl(i: number) {
   const c = centres()[i], [lon, lat] = toLngLat(c.x, c.y)
-  return `${location.origin}/centre/${kitLink({ id: c.id, place: placeQuery(), where: `${place.name}, ${place.country}`, lat, lon, lang: workOf(c.id).lang })}`
+  return `${location.origin}/centre/${kitLink({ id: c.id, place: placeQuery(), where: `${place.name}, ${place.country}`, lat, lon, lang: workOf(c.id).lang, key: deskKey() })}`
 }
 const kindWord = (k?: string) => (k ? t(`kind_${k}` as Key) : '')
 
@@ -63,8 +63,9 @@ export function showWork(i: number) {
   if ($('#kittry')) $('#kittry').onclick = () => phone.show(c.id)
   if ($('#nowopen')) $('#nowopen').onclick = () => { change(c.id, q => { q.open = !q.open }); const o = workOf(c.id).open; if (o) { ring(c.x, c.y, 'gold'); play('good'); void decide(c.id, 'must') } again() }
 }
+export function code(url: string) { const q = qrcode(0, 'L'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 3, margin: 3, scalable: true }) }
 function kitHtml(i: number) {
-  const w = workOf(centres()[i].id), q = qrcode(0, 'L'); q.addData(kitUrl(i)); q.make()
-  return `<p>${t('kitLead')}</p><div class="kitbox">${q.createSvgTag({ cellSize: 3, margin: 3, scalable: true })}<div><label class="lang">${t('kitLang')}<select id="kitlang">${LANGUAGES.map(([k, n]) => `<option value="${k}" ${k === w.lang ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+  const w = workOf(centres()[i].id)
+  return `<p>${t('kitLead')}</p><div class="kitbox">${code(kitUrl(i))}<div><label class="lang">${t('kitLang')}<select id="kitlang">${LANGUAGES.map(([k, n]) => `<option value="${k}" ${k === w.lang ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <button class="soft" id="kitcopy">${t('kitCopy')}</button><button class="soft" id="kittry">${t('kitTry')}</button></div></div><button class="primary" id="nowopen">${t(w.open ? 'closeAgain' : 'nowOpen')}</button>`
 }

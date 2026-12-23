@@ -4,7 +4,8 @@ import '@fontsource/baloo-da-2/latin-700.css'
 import '@fontsource/hind-siliguri/latin-400.css'
 import '@fontsource/hind-siliguri/latin-600.css'
 import './centre.css'
-import { canClose, clock, count, countLink, CUTOFF, freshDay, OPENS, readKit, SPOT, today, unknown, type Child, type Day, type Kit, type Mark } from '../kit'
+import { canClose, clock, count, countLink, CUTOFF, freshDay, OPENS, readKit, SPOT, today, unknown, type Child, type Count, type Day, type Kit, type Mark } from '../kit'
+import { line, post, type Line } from '../desk'
 import { play } from '../sound'
 import { ARRIVE, CLASS, REPLY } from './sample'
 import { EN, fill, LANGUAGES, RTL, type Word, type Words } from './words'
@@ -22,7 +23,8 @@ function restore(): Saved {
   try { const s = JSON.parse(localStorage.getItem(KEY) ?? 'null'); if (s && Array.isArray(s.children)) return { ...blank(), ...s, day: s.day?.date === today() ? s.day : freshDay(today()) } } catch { /* nothing saved */ }
   return blank()
 }
-if (parent !== window) document.documentElement.classList.add('framed')
+const framed = parent !== window // shown beside the office's map, in the same browser
+if (framed) document.documentElement.classList.add('framed')
 let s = restore(), words: Words = EN, view: 'morning' | 'home' | 'children' = 'morning', early = false, edit: Child | null = null
 const started = performance.now(), SPEED = 2.2 // sample minutes per second
 let held = 0 // sample time stops at half past nine and runs again once every child has been asked about
@@ -54,7 +56,7 @@ function morning() {
     <h2>${home ? w('goingHome') : w('tap')}</h2><p class="note">${home ? w('goingLead') : w('undo')}</p>
     <div class="grid">${people.map(c => { const on = home ? s.day.left[c.id] !== undefined : status(c) === 'here'; return `<button data-c="${c.id}" aria-pressed="${on}">${face(c)}<b>${esc(c.name)}</b><small>${home && on ? w('wentHome', { time: clock(s.day.left[c.id]) }) : status(c) === 'here' ? clock(s.day.marks[c.id].at) : status(c) === 'home' ? w('isHome') : age(c)}</small></button>` }).join('')}</div>
     ${home ? (s.day.closed !== null ? `<p class="good">${w('closed')}</p>` : `<button class="big" id="close" ${canClose(s.children, s.day) ? '' : 'disabled'}>${w('close')}</button><p class="note">${w('closeNot')}</p>`) : checking() ? '' : `<p class="note">${w('checkAt', { time: clock(OPENS + CUTOFF) })} <button class="link" id="early">${w('checkNow')}</button></p>`}
-    <button class="send" id="send">${w('send')}</button><p class="note">${w('sendNote')}</p>`
+    ${kit.key && !framed ? `<p class="wire" id="wire" role="status">${wire()}</p>` : ''}<button class="send" id="send">${w('send')}</button><p class="note">${w('sendNote')}</p>`
 }
 function ask(c: Child) {
   const m = s.day.marks[c.id], tel = c.phone.replace(/[^\d+]/g, '')
@@ -137,5 +139,17 @@ async function speak() {
   else try { words = { ...EN, ...(await (await fetch(`/lang/${s.lang}.json`)).json()).words } } catch { words = EN }
   draw()
 }
+/** Send each new count to the office by itself. Without a connection it waits and tries again, so nothing is lost. */
+let office: Line | null = null, told = '', toldAt = 0, failed = false, busy = false, rest = 0
+const wire = () => (failed ? w('unwired') : told ? w('wired', { time: clock(toldAt) }) : '…')
+async function tell() {
+  if (!kit.key || framed || busy || !s.children.length || performance.now() < rest) return
+  const c: Count = { ...count(kit.id, s.children, s.day, now()), sample }, news = JSON.stringify({ ...c, t: checking() }) ; if (news === told) return // half past nine is news too
+  busy = true
+  try { office ??= await line(kit.key); await post({ room: office.room, slot: await office.slot(kit.id), box: await office.lock(kit.id, countLink(c)) }); told = news; toldAt = c.t; failed = false }
+  catch { failed = true; rest = performance.now() + 8000 }
+  busy = false; if ($('#wire')) $('#wire').innerHTML = wire()
+}
+setInterval(() => void tell(), 1200); addEventListener('online', () => { rest = 0 })
 void speak(); save()
 if (!sample && 'serviceWorker' in navigator && import.meta.env.PROD) void navigator.serviceWorker.register('/sw.js')

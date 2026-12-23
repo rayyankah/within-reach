@@ -48,7 +48,9 @@
   "morning": "সকাল",
   "offline": "ইন্টারনেট ছাড়াও এটি কাজ করবে।",
   "count": "শুভ সকাল। {centre}-এর আজকের হিসাব: {t} জন শিশুর মধ্যে {n} জন এসেছে।",
-  "sms": "শুভ সকাল। {child} আজ {centre}-এ আসেনি। {child} কি আপনার সাথে আছে? দয়া করে জানান।"
+  "sms": "শুভ সকাল। {child} আজ {centre}-এ আসেনি। {child} কি আপনার সাথে আছে? দয়া করে জানান।",
+  "wired": "অফিসে এই সংখ্যাটি আছে। এটি {time} সময়ে পাঠানো হয়েছে।",
+  "unwired": "কোন সংযোগ নেই। পরে সংখ্যাটি নিজে থেকেই অফিসে চলে যাবে।"
  },
  "back": {
   "here": "{n} out of {t} children are here",
@@ -97,6 +99,8 @@
   "morning": "Morning",
   "offline": "This works without internet.",
   "count": "Good morning. Today's count for {centre}: {n} out of {t} children are here.",
-  "sms": "Good morning. {child} did not come to {centre} today. Is {child} with you? Please let us know."
+  "sms": "Good morning. {child} did not come to {centre} today. Is {child} with you? Please let us know.",
+  "wired": "The office has this number. It was sent at {time}.",
+  "unwired": "There is no connection. The number will go to the office by itself later."
  }
 }
