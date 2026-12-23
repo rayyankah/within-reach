@@ -14,7 +14,7 @@ export interface Bundle {
 export type Stage = 'homes' | 'water' | 'children' | 'sites'
 export interface Box { x0: number; y0: number; n: number; west: number; east: number; north: number; south: number } // n x n tiles at zoom 14
 
-const TILES = 'https://tiles.overturemaps.org', POP = 'https://worldpop.arcgis.com/arcgis/rest/services'
+const TILES = 'https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles', POP = 'https://worldpop.arcgis.com/arcgis/rest/services'
 const Z = 14, NEAR = 50, ENOUGH = 45_000 // homes; past this a wider box would only slow the plan down
 const lonOf = (x: number, z = Z) => (x / 2 ** z) * 360 - 180
 const latOf = (y: number, z = Z) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / 2 ** z))) * 180) / Math.PI

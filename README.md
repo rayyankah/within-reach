@@ -178,6 +178,7 @@ Raw files are not in the repository.
 - The checklist follows how the Anchal centres in Bangladesh are set up. A programme should compare it with its own rules and with local law.
 - The advice to look in the water first comes from the American Academy of Pediatrics, which writes about pools ([healthychildren.org](https://www.healthychildren.org/English/safety-prevention/at-play/pages/pool-dangers-drowning-prevention-when-not-swimming-time.aspx)). The app applies it to open water.
 - The caregiver page was translated by AI and translated back as a check. Native speakers have not read it yet.
+- Live maps read Overture's public tile files, which Overture makes mainly for its own map viewer. A programme that relies on this app should keep its own copy of them.
 - The AI has a free limit for each minute and each day. When it is used up, the app says so, and every step can still be done by hand.
 
 ## Privacy
