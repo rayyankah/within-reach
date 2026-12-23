@@ -1,39 +1,45 @@
 import { parseCentres, toCsv } from './csv'
-import { toLngLat, toXY, unionAt } from './data'
+import { buildNotes, cells, homes, nearMetres, toLngLat, toXY, unionAt } from './data'
 import { closePopup, flyTo, popup, showAll } from './map'
 import { place } from './places'
 import type { CentreResult } from './solver'
 import { centres, even, firm, maxBudget, replan, result, save, state, unionLimit } from './state'
-import { $, count, download, esc, num, say, t, toast } from './ui'
+import { $, count, download, esc, money, num, say, t, toast } from './ui'
 import type { Key } from './words'
 
 const reason = (c: CentreResult) => t('why', { p: Math.round(c.places), n: Math.round(c.near), w: Math.round(c.meanWalk), r: Math.round(c.reachable) })
 const FIRM = 7 // of 9 versions
 
-export interface Actions { report: () => void; photo: () => void; examples: () => void; share: () => void }
+export interface Actions { five: () => void; report: () => void; photo: () => void; examples: () => void; share: () => void }
 
 /** Build the plan and report screens once; refresh() then fills in numbers without losing focus. */
 export function buildPanel(act: Actions) {
   $('#plan').innerHTML = `
   <div class="ask"><label for="k"><span>${t('open')}</span> <output id="kout"></output> <span>${t('centres')}</span></label>
-    <input id="k" type="range" min="1"><p class="sub" id="of"></p></div>
+    <input id="k" type="range" min="1"><p class="sub" id="of"></p>
+    <p class="cost"><b id="bill"></b> ${t('costA')} <label>$<input type="number" id="each" min="1" max="100000" aria-label="${t('costEach')}"></label> ${t('costB')}</p><p class="sub">${t('costWhy')} <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8555188/" target="_blank" rel="noopener">${t('costSrc')}</a></p></div>
   <div aria-live="polite"><p class="big"><b id="n1">0</b><span>${t('toWater')}</span></p>
     <div class="bars"><div class="thePlan"><span>${t('plan')}</span><i id="b1"></i><b id="n1b"></b></div><div class="evenly"><span>${t('even')}</span><i id="b2"></i><b id="n2"></b></div></div>
     <p class="sub"><span id="total"></span> <span id="walk"></span></p></div>
-  <section id="yours"></section><i id="go-plan"></i>
+  <section id="yours"></section><i id="go-plan"></i><button class="link" id="playfive">${t('playFive')}</button>
   <details open><summary>${t('first')}</summary><p class="sub">${t('firmNote')}</p><ol class="list" id="list"></ol><h3>${t('nextUp')}</h3><ol class="list" id="nextList"></ol></details>
   <details><summary>${t('takeAway')}</summary><div class="stack"><button id="share">${t('share')}</button><button id="printbtn">${t('print')}</button><button id="csv">${t('exportCsv')}</button></div></details>
   <details><summary>${t('own')}</summary><p>${t('ownLead')}</p><label class="file">${t('pickFile')}<input type="file" id="file" accept=".csv,text/csv"></label>
     <div class="row"><button class="link" id="template">${t('template')}</button><button class="link" id="demo">${t('backDemo')}</button></div><p id="fileNote" class="warn" role="status" hidden></p>
     <label class="check"><input type="checkbox" id="fair"> ${t('fair', { a: place.area })}<small id="fairNote"></small></label></details>
   <details class="unknown"><summary>${t('unknown')}</summary><ul><li id="u1"></li>${(['u2', 'u3', 'u4', 'u5'] as Key[]).map(k => `<li>${t(k)}</li>`).join('')}</ul><p class="who">${t('who')}</p><p class="sub">${t('kept')}</p></details>`
-  $('#report').innerHTML = `<h2>${t('report')}</h2><p>${t('reportLead')}</p>
+  const kids = cells.reduce((n, c) => n + c.near + c.other, 0), near = cells.reduce((n, c) => n + c.near, 0)
+  $('#find').innerHTML = `<h2>${esc(place.name)}${place.country ? `, ${esc(place.country)}` : ''}</h2>
+  <dl class="facts"><div><dt>${num(homes.length)}</dt><dd>${t('fHomes')}</dd></div><div><dt>${num(kids)}</dt><dd>${t('fKids')}</dd></div><div class="hot"><dt>${num(near)}</dt><dd>${t('fNear', { m: nearMetres })}</dd></div></dl>
+  <p>${place.live ? t('fLive', { r: buildNotes?.real ?? 0, y: buildNotes?.yards ?? 0 }) : `${esc(place.story)} <a href="${place.url}" target="_blank" rel="noopener">${esc(place.source)}</a>`}</p><i id="go-find"></i>
+  <h3>${t('report')}</h3><p>${t('reportLead')}</p>
   <div class="ways"><button id="w1"><svg viewBox="0 0 24 24"><rect x="8.500" y="2" width="7" height="12" rx="3.500"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg><b>${t('way1')}</b><span>${t('way1b')}</span></button><button id="w2"><svg viewBox="0 0 24 24"><path d="M9 4L7.500 7H4a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-3.500L15 4z"/><circle cx="12" cy="13" r="4"/></svg><b>${t('way2')}</b><span>${t('way2b')}</span></button></div>
-  <div class="row"><button class="link" id="sample">${t('sample')}</button><button class="link" id="clear"></button></div><p class="sub" id="sampleNote">${t('sampleNote')}</p><ul id="marks" class="list"></ul><i id="go-report"></i>
-  <p class="story"><b>${esc(place.name)}, ${esc(place.country)}.</b> ${esc(place.story)} <a href="${place.url}" target="_blank" rel="noopener">${esc(place.source)}</a></p>`
+  <div class="row"><button class="link" id="sample">${t('sample')}</button><button class="link" id="clear"></button></div><p class="sub" id="sampleNote">${t('sampleNote')}</p><ul id="marks" class="list"></ul>`
 
   const slider = $<HTMLInputElement>('#k')
   slider.oninput = () => { state.k = +slider.value; $('#kout').textContent = num(state.k); void replan() }
+  $<HTMLInputElement>('#each').oninput = e => { state.cost = Math.min(100_000, Math.max(1, +(e.target as HTMLInputElement).value || 1)); save(); bill() }
+  $('#playfive').onclick = act.five
   $<HTMLInputElement>('#fair').onchange = () => { state.fair = !state.fair; void replan() }
   $('#w1').onclick = act.report; $('#w2').onclick = act.photo; $('#sample').onclick = act.examples; $('#share').onclick = act.share
   $('#clear').onclick = () => { state.reports = []; closePopup(); toast(''); void replan() }
@@ -56,11 +62,13 @@ function firmTag(i: number) {
 }
 const chosenBy = (id: string) => (state.must.includes(id) ? 'must' : state.never.includes(id) ? 'never' : null)
 
+const bill = () => { $('#bill').textContent = money(state.k * state.cost) }
 export function refresh() {
   if (!result || !$('#k')) return
   const { plan, ranks } = result, list = centres(), scale = Math.max(plan.places, 1)
   const slider = $<HTMLInputElement>('#k'); slider.max = String(maxBudget()); slider.value = String(state.k)
   $('#kout').textContent = num(state.k); $('#of').textContent = say('of', { n: list.length, p: place.name })
+  bill(); if (document.activeElement !== $('#each')) $<HTMLInputElement>('#each').value = String(state.cost)
   $('#b1').style.setProperty('--w', String(plan.near / scale)); $('#b2').style.setProperty('--w', String(even.near / scale))
   count($('#n1'), plan.near); $('#n1b').textContent = num(plan.near); $('#n2').textContent = num(even.near)
   $('#total').textContent = say('ofPlaces', { n: num(plan.places) })
@@ -69,7 +77,7 @@ export function refresh() {
   $('#marks').innerHTML = state.reports.filter(r => !r.example).slice(-6).reverse().map(r => `<li><button data-mark="${r.id}"><b>${esc(r.note || t('legReport'))}</b></button></li>`).join('')
   $('#sample').hidden = state.reports.some(r => r.example); $('#sampleNote').hidden = !$('#sample').hidden
   $('#clear').hidden = !state.reports.length; $('#clear').textContent = `${say('clear')} (${num(state.reports.length)})`
-  $('#u1').textContent = say(state.own ? 'u1own' : 'u1'); $('#demo').hidden = !state.own
+  $('#u1').textContent = say(state.own ? 'u1own' : place.live ? 'u1live' : 'u1'); $('#demo').hidden = !state.own
 
   const rows = plan.perCentre.map((c, s) => ({ c, i: plan.chosen[s] })).sort((a, b) => b.c.near - a.c.near || b.c.places - a.c.places)
   $('#list').innerHTML = rows.map(({ c, i }) => `<li><button data-centre="${i}"><b>${esc(c.id)}</b><span>${reason(c)}</span>${state.must.includes(c.id) ? `<em class="mine">${t('mustTag')}</em>` : firmTag(i)}</button></li>`).join('')
@@ -78,7 +86,7 @@ export function refresh() {
   const mine = [...state.must, ...state.never].filter(id => list.some(c => c.id === id))
   $('#yours').hidden = !mine.length
   $('#yours').innerHTML = `<h2>${t('yourSay')}</h2><ul class="mine-list">${mine.map(id => `<li><b>${esc(id)}</b> <span>${t(chosenBy(id) === 'must' ? 'mustTag' : 'neverTag')}</span><button class="link" data-undo="${esc(id)}">${t('undo')}</button></li>`).join('')}</ul>`
-  $('#print').innerHTML = `<h1>${t('first')}: ${num(plan.chosen.length)}</h1><p>${t(state.own ? 'u1own' : 'u1')}</p><ol>${rows.map(({ c, i }) => `<li><b>${esc(c.id)}</b> ${reason(c)} ${firmTag(i)}</li>`).join('')}</ol><p>${t('u2')}</p><p>${t('who')}</p>`
+  $('#print').innerHTML = `<h1>${t('first')}: ${num(plan.chosen.length)}</h1><p>${t(state.own ? 'u1own' : place.live ? 'u1live' : 'u1')}</p><ol>${rows.map(({ c, i }) => `<li><b>${esc(c.id)}</b> ${reason(c)} ${firmTag(i)}</li>`).join('')}</ol><p>${t('u2')}</p><p>${t('who')}</p>`
 }
 
 export function decide(id: string, to: 'must' | 'never' | null) {
@@ -115,7 +123,7 @@ export function loadOwn(text: string) {
 function exportPlan() {
   if (!result) return
   const { plan, ranks } = result
-  download(`within-reach-${place.key}.csv`, toCsv([['name', 'area', 'lat', 'lon', 'decision', 'places', 'places_beside_water', 'average_walk_m', 'opens_in_versions_of_9', 'rank_alone'],
+  download(`within-reach-${place.name}.csv`, toCsv([['name', 'area', 'lat', 'lon', 'decision', 'places', 'places_beside_water', 'average_walk_m', 'opens_in_versions_of_9', 'rank_alone'],
     ...centres().map((c, i) => {
       const s = plan.chosen.indexOf(i), r = plan.perCentre[s], [lon, lat] = toLngLat(c.x, c.y), by = chosenBy(c.id)
       return [c.id, c.area, +lat.toFixed(6), +lon.toFixed(6), by === 'must' ? 'open (officer)' : by === 'never' ? 'left out (officer)' : s >= 0 ? 'open' : 'wait', r ? Math.round(r.places) : 0, r ? Math.round(r.near) : 0, r ? Math.round(r.meanWalk) : '', firm?.[i] ?? '', ranks[i]]

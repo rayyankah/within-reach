@@ -7,7 +7,7 @@ import type { Key } from './words'
 
 let turn = 0
 /** The app sets this once a map is open, so a spot can become a report. */
-export const photoTo: { map: ((s: Spot) => void) | null } = { map: null }
+export const photoTo: { map: ((s: Spot) => void) | null; task: ((s: Spot[]) => void) | null } = { map: null, task: null }
 
 export function openPhoto(message = '') {
   turn++
@@ -42,8 +42,9 @@ export function show(url: string, l: Look) {
   const boxes = l.spots.map((s, i) => { const [y0, x0, y1, x1] = s.box; return `<button class="spot ${s.barrier === 'yes' ? 'ok' : ''}" data-s="${i}" style="left:${x0 / 10}%;top:${y0 / 10}%;width:${(x1 - x0) / 10}%;height:${(y1 - y0) / 10}%;--d:${i * 0.18}s" aria-label="${esc(s.what)}"><b>${i + 1}</b></button>` }).join('')
   openCard(t('photo'), `<h2>${l.spots.length ? t(l.spots.length === 1 ? 'photoOne' : 'photoFound', { n: l.spots.length }) : t('photoNone')}</h2><div class="pic"><img src="${url}" alt="${esc(l.scene)}">${boxes}</div>
     <ol class="spots">${l.spots.map((s, i) => `<li id="s${i}"><b>${t(s.kind as Key)}</b> <span>${esc(s.what)}</span>${s.barrier === 'yes' ? `<em>${t('photoCovered')}</em>` : `<p>${ADVICE[s.kind]}</p>`}</li>`).join('')}</ol>
-    <p class="warn">${t('photoLimit')}</p><div class="row"><button class="primary" id="more">${t('photoMore')}</button>${photoTo.map && l.spots.length ? `<button class="link" id="tomap">${t('photoMap')}</button>` : `<button class="link" id="bye">${t('close')}</button>`}</div>`)
+    <p class="warn">${t('photoLimit')}</p><div class="row"><button class="primary" id="more">${t('photoMore')}</button>${photoTo.task && l.spots.length ? `<button class="soft" id="totask">${t('photoTask')}</button>` : photoTo.map && l.spots.length ? `<button class="link" id="tomap">${t('photoMap')}</button>` : `<button class="link" id="bye">${t('close')}</button>`}</div>`)
   $('#more').onclick = () => openPhoto(); $('#bye') && ($('#bye').onclick = closeCard)
+  if ($('#totask')) $('#totask').onclick = () => photoTo.task!(l.spots)
   if ($('#tomap')) $('#tomap').onclick = () => photoTo.map!(l.spots.find(s => s.barrier !== 'yes') ?? l.spots[0])
   document.querySelectorAll<HTMLElement>('.spot').forEach(b => { b.onclick = () => { const li = $(`#s${b.dataset.s}`); li.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); li.classList.add('lit'); setTimeout(() => li.classList.remove('lit'), 1400) } })
 }

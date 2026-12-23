@@ -4,6 +4,7 @@ export { say }
 export const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!
 export const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!)
 export const t = (k: Key, v?: Record<string, string | number>) => esc(say(k, v))
+export const money = (n: number) => `$${Math.round(n).toLocaleString('en-US')}`
 export const num = (n: number) => Math.round(n).toLocaleString('en-US')
 
 /** Count a number up or down to its new value. */

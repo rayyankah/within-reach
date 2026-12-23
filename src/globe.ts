@@ -72,6 +72,7 @@ export function globe(canvas: HTMLCanvasElement, pins: Pin[], buttons: HTMLEleme
     draw(); requestAnimationFrame(frame)
   }
   const face = (i: number) => { active = i; goal = i < 0 ? null : pins[i] }
-  buttons.forEach((b, i) => { b.onmouseenter = b.onfocus = () => face(i); b.onmouseleave = b.onblur = () => face(-1) })
-  requestAnimationFrame(frame)
+  const follow = (list: HTMLElement[]) => list.forEach((b, i) => { b.onmouseenter = b.onfocus = () => face(i); b.onmouseleave = b.onblur = () => face(-1) })
+  follow(buttons); requestAnimationFrame(frame)
+  return (more: Pin[], chips: HTMLElement[]) => { pins = more; follow(chips) } // show search results instead
 }

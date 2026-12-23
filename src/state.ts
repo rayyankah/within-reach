@@ -1,15 +1,19 @@
 import { cells, demoCentres, homes, nearMetres } from './data'
 import { areaLimit, DEFAULTS, type Centre, type Options, type Plan } from './solver'
 import { fromLink } from './link'
+import type { Count } from './kit'
 import type { Report } from './reports'
 import { place } from './places'
+import type { Work } from './work'
 import type { Answer, Ask, Even, Firmness, Job, Setup, SideAnswer, SideAsk } from './worker'
 
 export interface SavedReport extends Report { id: number; kind: string | null; note: string; example?: boolean }
-interface Stored { k: number; fair: boolean; must: string[]; never: string[]; reports: SavedReport[]; own: Centre[] | null }
+interface Stored { k: number; fair: boolean; must: string[]; never: string[]; reports: SavedReport[]; own: Centre[] | null; cost: number; rainAt: number; work: Record<string, Work>; counts: Count[] }
 
+/** What one centre cost to run for a year in a study of 1,554 centres in rural Bangladesh, in 2015 US dollars (Injury Epidemiology, 2021). */
+export const COST = 416
 const KEY = `within-reach/1/${place.key}`
-const fresh = (): Stored => ({ k: 20, fair: true, must: [], never: [], reports: [], own: null })
+const fresh = (): Stored => ({ k: 20, fair: true, must: [], never: [], reports: [], own: null, cost: COST, rainAt: 35, work: {}, counts: [] })
 function restore(): Stored {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? 'null')

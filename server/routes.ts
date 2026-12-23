@@ -1,13 +1,15 @@
-// The three things the server does. Used by the Vercel functions in api/ and by the local dev server.
+// The four things the server does. Used by the Vercel functions in api/ and by the local dev server.
 import { ask } from './ask.js'
 import { read } from './extract.js'
 import { allowed, sameSite } from './guard.js'
 import { look } from './look.js'
+import { write } from './write.js'
 
 export const ROUTES: Record<string, (body: any, key: string) => Promise<unknown>> = {
   report: (b, key) => read({ text: b.text, audio: b.audio }, key),
   ask: (b, key) => ask(b, key),
   look: (b, key) => look(b.image, key),
+  write: (b, key) => write(b, key),
 }
 
 /** The AI key stays on the server. Notes, photos and questions are not stored or logged. */

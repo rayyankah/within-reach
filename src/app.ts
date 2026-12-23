@@ -1,34 +1,46 @@
 import { ama } from './ama'
 import { askDo, startAsk } from './ask'
 import { startChallenge, tapDoor } from './challenge'
-import { homes } from './data'
+import { buildNotes, cells, homes } from './data'
+import { addCount, dayTo, hidePhone, listen, showPhone, startDay, stopDay } from './day'
+import { readCount } from './kit'
 import { startLife } from './life'
 import { toLink } from './link'
-import { closePopup, drawPlan, flyTo, givePoint, isPlacing, map, REACH, showAll, showView, startMap } from './map'
+import { closePopup, drawPlan, flyTo, givePoint, isPlacing, map, REACH, showAll, showRisk, showView, startMap } from './map'
 import { startMorning, stopMorning } from './morning'
+import { drawOpen, openTo, phone, startOpen } from './open'
 import { buildPanel, refresh, showCentre } from './panel'
 import { openPhoto, photoTo } from './photo'
-import { place } from './places'
+import { place, placeQuery } from './places'
 import { addReports, fromPhoto, openSheet, showReport } from './report-sheet'
+import { resultsTo, startResults } from './results'
 import { play, setSound, sound } from './sound'
 import { centres, onResult, replan, result, state, type SavedReport } from './state'
 import { $, num, t, toast } from './ui'
 import { say } from './words'
 
-export const STOPS = ['try', 'plan', 'morning', 'report', 'ask'] as const
-export type Stop = typeof STOPS[number]
+/** The five steps of the work, and three side rooms: the five-door game and the replay belong to choosing, and questions can be asked anywhere. */
+export const STEPS = ['find', 'plan', 'open', 'day', 'results'] as const
+export type Stop = typeof STEPS[number] | 'try' | 'morning' | 'ask'
+const PARENT: Partial<Record<Stop, Stop>> = { try: 'plan', morning: 'plan' }
 let at: Stop | null = null
 
-/** Move to one of the five stops. Each one sets up the map for what it shows. */
+/** Move to one step. Each one sets up the map for what it shows. */
 export function go(to: Stop) {
   if (at === 'morning') stopMorning()
+  if (at === 'day') { stopDay(); hidePhone() }
   at = to; document.body.dataset.stop = to; closePopup(); $('#panel').scrollTo({ top: 0 })
-  document.querySelectorAll<HTMLElement>('#stops button').forEach(b => b.setAttribute('aria-current', b.dataset.go === to ? 'step' : 'false'))
+  document.querySelectorAll<HTMLElement>('#stops button').forEach(b => b.setAttribute('aria-current', b.dataset.go === (PARENT[to] ?? to) ? 'step' : 'false'))
+  showRisk(false)
   if (to === 'try') return startChallenge(() => go('plan'))
   if (to === 'morning') return startMorning()
+  if (to === 'day') return startDay()
   showView(null)
   if (to === 'plan' && result) { showAll(); ama(say('planAma', { k: state.k, n: num(result.plan.near) })) }
-  if (to === 'report') ama(say(state.reports.length ? 'reportAma2' : 'reportAma'))
+  if (to === 'find') showRisk(true)
+  if (to === 'find') { showView({ chosen: [] }); showAll(); const near = cells.reduce((n, c) => n + c.near, 0); ama(state.reports.length ? say('reportAma2') : say(near < 1 ? 'findAma0' : 'findAma', { p: place.name, n: num(near) })) }
+  if (to === 'open') startOpen()
+  if (to === 'results') startResults()
   if (to === 'ask') startAsk()
 }
 
@@ -46,35 +58,38 @@ async function examples(): Promise<string> {
 }
 
 async function share() {
-  const url = `${location.origin}/?place=${place.key}${toLink(state)}`
+  const url = `${location.origin}/${placeQuery()}${toLink(state)}`
   try { await navigator.clipboard.writeText(url); toast(say('shared')) } catch { history.replaceState(null, '', url); toast(say('sharedBar')) }
 }
 
 export async function start(first: Stop) {
   $('#map').setAttribute('aria-label', t('mapLabel', { p: place.name }))
   $('#legend').innerHTML = (['Open', 'Closed', 'Water', 'Home', 'Report'] as const).map(k => `<span><i class="l-${k.toLowerCase()}"></i>${t(`leg${k}`)}</span>`).join('')
-  $('#stops').innerHTML = STOPS.map((s, i) => `<button data-go="${s}"><i>${i + 1}</i><span>${t(`stop_${s}`)}</span></button>`).join('')
-  document.querySelectorAll<HTMLElement>('#stops button').forEach(b => { b.onclick = () => { play('tap'); go(b.dataset.go as Stop) } })
+  $('#stops').innerHTML = STEPS.map((s, i) => `<button data-go="${s}"><i>${i + 1}</i><span>${t(`stop_${s}`)}</span></button>`).join('')
+  document.querySelectorAll<HTMLElement>('#stops button, #askany').forEach(b => { b.onclick = () => { play('tap'); go(b.dataset.go as Stop) } })
   $('#where').textContent = `${place.name}, ${place.country}`
   const speaker = () => { $('#sound').textContent = say(sound ? 'soundOn' : 'soundOff'); $('#sound').setAttribute('aria-pressed', String(sound)) }
   $('#sound').onclick = () => { setSound(!sound); speaker(); play('tap') }; speaker()
   $('#toast .row').innerHTML = `<button class="link" id="here">${t('here')}</button><button class="link" id="stop">${t('cancel')}</button>`
   $('#stop').onclick = () => { givePoint(null); toast('') }
-  buildPanel({ report: openSheet, photo: () => openPhoto(), examples: () => void examples(), share: () => void share() })
-  photoTo.map = s => { if (at !== 'report') go('report'); fromPhoto(s) }
+  buildPanel({ five: () => go('try'), report: openSheet, photo: () => openPhoto(), examples: () => void examples(), share: () => void share() })
+  photoTo.map = s => { if (at !== 'find') go('find'); fromPhoto(s) }
   askDo.morning = () => go('morning'); askDo.examples = examples
   // Each stop ends with the way to the next one.
-  for (const [from, to] of [['plan', 'morning'], ['morning', 'report'], ['report', 'ask']] as const) {
+  for (const [from, to] of [['find', 'try'], ['plan', 'morning'], ['morning', 'open']] as const) {
     const b = document.createElement('button'); b.className = 'primary onward'; b.textContent = t(`on_${from}`); b.onclick = () => go(to); $(`#go-${from}`).replaceWith(b)
   }
-  startMap({ centre: i => (at === 'try' ? void tapDoor(i) : at === 'morning' ? undefined : showCentre(i)), report: showReport })
-  startLife()
+  openTo.next = () => go('day'); dayTo.next = () => go('results'); resultsTo.plan = () => go('plan'); phone.show = id => { if (at !== 'day') go('day'); showPhone(id) }
+  startMap({ centre: i => (at === 'try' ? void tapDoor(i) : at === 'morning' || at === 'day' ? undefined : showCentre(i)), report: showReport })
+  startLife(); listen()
   // A browser that runs low on memory can switch its graphics off. The plan is saved, so loading again brings everything back.
   map.getCanvas().addEventListener('webglcontextlost', () => {
     setTimeout(() => { if (map.getCanvas().getContext('webgl2')?.isContextLost()) { toast(say('lostMap')); $('#toast p').insertAdjacentHTML('beforeend', ` <a href="">${t('again')}</a>`) } }, 3000)
   })
-  onResult(what => { if (what === 'plan') drawPlan(); refresh() })
+  onResult(what => { if (what === 'plan') { drawPlan(); if (at === 'open') drawOpen() } refresh() })
   addEventListener('keydown', e => { if (e.key === 'Escape' && isPlacing()) { givePoint(null); toast('') } else if (e.key === 'Escape') closePopup() })
+  if (buildNotes?.guessed) toast(say('guessed'))
   await replan()
-  go(first)
+  const sent = readCount(location.hash) // a caregiver's link: add the count and show the morning
+  if (sent) { history.replaceState(null, '', placeQuery()); go('day'); addCount(sent) } else go(first)
 }

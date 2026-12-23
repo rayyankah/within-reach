@@ -1,6 +1,8 @@
 import type { Cell, Centre } from './solver'
 import type { Home } from './reports'
-import { place } from './places'
+import { browserPaint, browserSatellite, build, type Bundle } from './live'
+import { place, progress } from './places'
+import { recall, remember } from './store'
 
 interface Union { name: string; ring: [number, number][]; c: [number, number] | null }
 export type LngLat = [number, number]
@@ -10,7 +12,18 @@ const load = async (file: string) => {
   if (!r.ok) throw new Error(`${file}: ${r.status}`)
   return r.json()
 }
-const [area, homeRows, ponds, corners] = await Promise.all(['area', 'homes', 'ponds', 'water-corners'].map(load))
+async function bundle(): Promise<Bundle> {
+  if (!place.live) {
+    const [area, homes, ponds, corners] = await Promise.all(['area', 'homes', 'ponds', 'water-corners'].map(load))
+    return { area, homes, ponds, corners, water: `/data/${place.key}/water.png` }
+  }
+  const kept = await recall<Bundle>(place.key); if (kept) return kept // built before on this device
+  const made = await build(place.lon, place.lat, progress.run, browserSatellite, browserPaint)
+  void remember(place.key, made); return made
+}
+const { area, homes: homeRows, ponds, corners, water, notes } = await bundle()
+export const waterPicture = water
+export const buildNotes = notes ?? null
 
 const [lon0, lat0]: LngLat = area.origin
 export const toLngLat = (x: number, y: number): LngLat => [lon0 + x / area.kx, lat0 + y / area.ky]
@@ -18,12 +31,12 @@ export const toXY = (lon: number, lat: number) => ({ x: (lon - lon0) * area.kx, 
 
 export const unions: Union[] = area.unions
 export const nearMetres: number = area.nearMetres
-export const waterCorners: [LngLat, LngLat, LngLat, LngLat] = corners
+export const waterCorners = corners as [LngLat, LngLat, LngLat, LngLat]
 export const drawnPonds: LngLat[][] = ponds
-export const homePoints: LngLat[] = homeRows.map((h: number[]) => [h[0], h[1]])
-export const homes: Home[] = homeRows.map((h: number[]) => ({ ...toXY(h[0], h[1]), cell: h[2], near: !!h[3] }))
-export const cells: Cell[] = area.cells.map((c: number[]) => ({ x: c[0], y: c[1], near: c[2], other: c[3] }))
-export const demoCentres: Centre[] = area.centres.map((c: { id: string; x: number; y: number; u: number }) => ({ id: c.id, x: c.x, y: c.y, area: unions[c.u].name }))
+export const homePoints: LngLat[] = homeRows.map(h => [h[0], h[1]])
+export const homes: Home[] = homeRows.map(h => ({ ...toXY(h[0], h[1]), cell: h[2], near: !!h[3] }))
+export const cells: Cell[] = area.cells.map(c => ({ x: c[0], y: c[1], near: c[2], other: c[3] }))
+export const demoCentres: Centre[] = area.centres.map(c => ({ id: c.id, x: c.x, y: c.y, area: unions[c.u].name, kind: c.kind }))
 
 /** Name of the local area that contains a point, or null outside the district. */
 export function unionAt(lon: number, lat: number): string | null {

@@ -1,7 +1,7 @@
 import * as maplibregl from 'maplibre-gl'
 import type { GeoJSON } from 'geojson'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
-import { drawnPonds, homePoints, toLngLat, unions, waterCorners, type LngLat } from './data'
+import { drawnPonds, homePoints, homes, toLngLat, unions, waterCorners, waterPicture, type LngLat } from './data'
 import { centres, result, state } from './state'
 import { DEFAULTS } from './solver'
 import { place } from './places'
@@ -23,7 +23,7 @@ export const map = new maplibregl.Map({
   style: { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#06181f' } }] },
 })
 map.touchZoomRotate.disableRotation()
-map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: `${place.credit} Hand-drawn water: © OpenStreetMap contributors, via Overture (ODbL). Children: WorldPop 2025 (CC BY 4.0). Water: contains modified Copernicus Sentinel data 2025-26.` }))
+map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: place.live ? place.credit : `${place.credit} Hand-drawn water: © OpenStreetMap contributors, via Overture (ODbL). Children: WorldPop 2025 (CC BY 4.0). Water: contains modified Copernicus Sentinel data 2025-26.` }))
 map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
 
 /** 0 closed, 1 open in the plan, 2 the visitor's own pick, 3 both. */
@@ -65,7 +65,9 @@ const openDoors = () => {
 const reachRings = () => areas([...new Set(view ? [...view.chosen, ...(view.mine ?? [])] : result?.plan.chosen ?? [])].map(i => circle(centres()[i].x, centres()[i].y, REACH)))
 const reportDots = () => points(state.reports.map(r => toLngLat(r.x, r.y)), i => ({ id: state.reports[i].id }))
 
-let ready = false
+let ready = false, risky = false
+/** Show the homes that stand beside water, in red. */
+export function showRisk(on: boolean) { risky = on; if (ready) map.setLayoutProperty('risk', 'visibility', on ? 'visible' : 'none') }
 export function drawPlan() {
   if (!ready) return
   for (const [id, data] of [['centres', openDoors()], ['reach', reachRings()], ['reports', reportDots()]] as const) (map.getSource(id) as maplibregl.GeoJSONSource).setData(data)
@@ -100,15 +102,17 @@ export function startMap(on: { centre: (i: number) => void; report: (id: number)
     for (const k of [0, 1, 2, 3]) map.addImage(`d${k}`, door(k), { pixelRatio: 2 })
     const add = (id: string, data: GeoJSON, extra = {}) => map.addSource(id, { type: 'geojson', data, ...extra })
     add('unions', areas(unions.map(u => u.ring)))
-    map.addSource('water', { type: 'image', url: `/data/${place.key}/water.png`, coordinates: waterCorners })
+    map.addSource('water', { type: 'image', url: waterPicture, coordinates: waterCorners })
     add('ponds', areas(drawnPonds)); map.addSource('homes-far', { type: 'image', ...homesPicture() })
     add('reach', reachRings()); add('centres', openDoors()); add('reports', reportDots())
     const grow = (...stops: number[]): any => ['interpolate', ['exponential', 2], ['zoom'], ...stops]
     map.addLayer({ id: 'land', type: 'fill', source: 'unions', paint: { 'fill-color': '#0c2a33' } })
-    map.addLayer({ id: 'water', type: 'raster', source: 'water', paint: { 'raster-resampling': 'nearest', 'raster-fade-duration': 0, 'raster-brightness-min': 0.28, 'raster-saturation': 0.5 } })
+    map.addLayer({ id: 'water', type: 'raster', source: 'water', paint: { 'raster-resampling': 'nearest', 'raster-fade-duration': 0, 'raster-brightness-min': place.live ? 0 : 0.28, 'raster-saturation': place.live ? 0 : 0.5 } })
     map.addLayer({ id: 'ponds', type: 'fill', source: 'ponds', paint: { 'fill-color': '#2fb7c9' } })
     map.addLayer({ id: 'homes-far', type: 'raster', source: 'homes-far', maxzoom: 12.5, paint: { 'raster-fade-duration': 0 } })
     map.addLayer({ id: 'reach', type: 'fill', source: 'reach', paint: { 'fill-color': '#ffc45c', 'fill-opacity': 0.16 } })
+    add('risk', points(homePoints.filter((_, i) => homes[i].near)), { maxzoom: 13, buffer: 4, tolerance: 0 })
+    map.addLayer({ id: 'risk', type: 'circle', source: 'risk', layout: { visibility: risky ? 'visible' : 'none' }, paint: { 'circle-color': '#ff6b4a', 'circle-radius': grow(10, 1.7, 13, 2.6, 17, 6), 'circle-opacity': 0.9 } })
     map.addLayer({ id: 'borders', type: 'line', source: 'unions', paint: { 'line-color': '#3d6a72', 'line-width': 1, 'line-dasharray': [3, 2] } })
     map.addLayer({ id: 'closed', type: 'symbol', source: 'centres', filter: ['==', ['get', 'open'], 0], layout: { 'icon-image': 'd0', 'icon-size': grow(10, 0.42, 13, 0.8, 16, 1.2), 'icon-allow-overlap': true } })
     map.addLayer({ id: 'reports', type: 'circle', source: 'reports', paint: { 'circle-color': '#fff', 'circle-stroke-color': '#2fb7c9', 'circle-stroke-width': 4, 'circle-radius': 6 } })

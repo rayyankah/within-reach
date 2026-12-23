@@ -1,10 +1,11 @@
-// The places on the opening globe. Data for each one is in public/data/<key>/.
+// Where the map is. Three places are prepared in public/data/<key>/; any other place on earth is built live (src/live.ts).
 export interface Place {
   key: string; name: string; country: string; lat: number; lon: number
   area: string; areas: string // what a local area is called there
   story: string; source: string; url: string
   credit: string
   tease: string // one line on the opening screen
+  live?: boolean
 }
 export const PLACES: Place[] = [
   {
@@ -27,4 +28,20 @@ export const PLACES: Place[] = [
   },
 ]
 export let place: Place = PLACES[0]
-export const choosePlace = (key: string | null) => { place = PLACES.find(p => p.key === key) ?? place }
+export const choosePlace = (p: Place) => { place = p }
+/** Called while a live map is being built, so the opening screen can show what has been found so far. */
+export const progress: { run: (stage: string, n: number) => void } = { run: () => {} }
+
+export function livePlace(name: string, country: string, lat: number, lon: number): Place {
+  return {
+    key: `live/${lat.toFixed(3)},${lon.toFixed(3)}`, name, country, lat, lon, area: 'part', areas: 'parts', tease: '', live: true, story: '', source: '', url: '',
+    credit: 'Homes, places and water shapes: Overture Maps, with OpenStreetMap, Google, Microsoft and Meta data (ODbL, CDLA Permissive). Children: WorldPop 2020 (CC BY 4.0). Satellite water: EC JRC and Google, 1984 to 2021.',
+  }
+}
+/** The part of the address that says which place is open. */
+export const placeQuery = (p = place) => (p.live ? `?${new URLSearchParams({ at: `${p.lat.toFixed(4)},${p.lon.toFixed(4)}`, name: p.name, country: p.country })}` : `?place=${p.key}`)
+export function placeFrom(query: string): Place | null {
+  const q = new URLSearchParams(query), [lat, lon] = (q.get('at') ?? '').split(',').map(Number)
+  if (q.get('at') && Math.abs(lat) <= 80 && Math.abs(lon) <= 180) return livePlace((q.get('name') ?? '').slice(0, 60) || 'This place', (q.get('country') ?? '').slice(0, 40), lat, lon)
+  return PLACES.find(p => p.key === q.get('place')) ?? null
+}

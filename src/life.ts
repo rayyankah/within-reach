@@ -6,7 +6,7 @@ import { rng, type Plan } from './solver'
 import { centres } from './state'
 import { $ } from './ui'
 
-interface Dot { from: LngLat; to: LngLat | null; leave: number; walk: number; near: boolean; seed: number }
+interface Dot { from: LngLat; to: LngLat | null; leave: number; walk: number; near: boolean; seed: number; lostFrom?: number; lostUntil?: number } // lost: not arrived, and nobody knows yet where the child is
 export interface Scene { dots: Dot[]; doors: { at: LngLat; n: number; arrive: number[] }[]; each: number; without: number; served: number }
 const MOST = 700 // unserved lights drawn at once
 const inCell = new Map<number, { near: number[]; far: number[] }>()
@@ -45,7 +45,7 @@ let now: Scene | null = null, time = 0, running = false, onTime: ((t: number) =>
 let rings: { at: LngLat; born: number; tone: keyof typeof sprites }[] = []
 let frame = 0, last = 0, rest = 0
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-const LENGTH = 16_000 // four hours in sixteen seconds
+const LENGTH = 16_000 // one morning in sixteen seconds
 
 function fit() {
   const el = map.getContainer(), d = Math.min(1.5, devicePixelRatio), w = Math.round(el.clientWidth * d), h = Math.round(el.clientHeight * d)
@@ -65,7 +65,9 @@ function draw(ts: number) {
     const zoom = map.getZoom(), size = Math.max(9, Math.min(30, 9 + (zoom - 10) * 4.5))
     for (const d of now.dots) {
       let at = d.from, s = size, tone = d.near ? gold : blue
-      if (d.to) {
+      if (d.lostFrom !== undefined && time >= d.lostFrom && time < d.lostUntil!) { tone = red; s *= still ? 1.5 : 1.5 + 0.5 * Math.sin(ts / 200 + d.seed * 6.3) }
+      else if (d.lostFrom !== undefined && !d.to) { tone = blue; s *= 0.7 } // at home with an adult
+      else if (d.to) {
         const p = Math.min(1, Math.max(0, (time - d.leave) / d.walk)); if (p >= 1) continue
         const e = ease(p); at = [d.from[0] + (d.to[0] - d.from[0]) * e, d.from[1] + (d.to[1] - d.from[1]) * e]
         if (p === 0) s *= 0.75

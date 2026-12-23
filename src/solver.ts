@@ -5,7 +5,7 @@
 // AI does not take part in this decision. The same input always gives the same plan.
 
 export interface Cell { x: number; y: number; near: number; other: number } // metres; children aged 1-4
-export interface Centre { id: string; x: number; y: number; area: string }
+export interface Centre { id: string; x: number; y: number; area: string; kind?: string } // kind: school, hall, worship, yard...
 export interface Options {
   k: number
   capacity: number     // children per centre

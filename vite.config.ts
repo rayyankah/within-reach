@@ -5,7 +5,7 @@ export default defineConfig(({ mode }) => {
   const key = loadEnv(mode, process.cwd(), 'GEMINI_').GEMINI_API_KEY
   return {
     worker: { format: 'es' },
-    build: { chunkSizeWarningLimit: 1500 },
+    build: { target: 'es2022', chunkSizeWarningLimit: 1500, rollupOptions: { input: ['index.html', 'centre/index.html'] } },
     plugins: [{
       name: 'local-api', // same behaviour as the functions in api/ while developing
       configureServer(server) {

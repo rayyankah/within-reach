@@ -8,40 +8,62 @@ import { amaPicture } from './ama'
 import type { Stop } from './app'
 import { globe } from './globe'
 import { openPhoto } from './photo'
-import { choosePlace, PLACES } from './places'
-import { $, esc, t } from './ui'
+import { search, type Found } from './live'
+import { choosePlace, livePlace, placeFrom, placeQuery, PLACES, progress, type Place } from './places'
+import { $, count, esc, t } from './ui'
+import { say, type Key } from './words'
 
+const ROOMS = ['find', 'try', 'plan', 'morning', 'open', 'day', 'results', 'ask'] as const
 $('#app').innerHTML = `<main inert><div id="map" role="application"></div>
-  <header id="bar"><a href="/" class="brand" title="${t('change')}">${t('name')}<small id="where"></small></a><nav id="stops" aria-label="Steps"></nav></header><button id="sound" class="quiet"></button>
-  <div id="legend"></div>
-  <aside id="panel"><div id="ama"></div>${['try', 'plan', 'morning', 'report', 'ask'].map(s => `<section id="${s}" class="stop">${s === 'morning' ? '<div id="clockwork"></div><i id="go-morning"></i>' : ''}</section>`).join('')}</aside></main>
+  <header id="bar"><a href="/" class="brand" title="${t('change')}">${t('name')}<small id="where"></small></a><nav id="stops" aria-label="Steps"></nav></header><button id="sound" class="quiet"></button><button id="askany" class="quiet" data-go="ask">${t('askAny')}</button>
+  <div id="legend"></div><div id="phone" hidden></div>
+  <aside id="panel"><div id="ama"></div>${ROOMS.map(s => `<section id="${s}" class="stop">${s === 'morning' ? '<div id="clockwork"></div><i id="go-morning"></i>' : ''}</section>`).join('')}</aside></main>
 <div id="intro"></div><div id="sheet" hidden></div><div id="toast"><p role="status"></p><div class="row" hidden></div></div><section id="print"></section>`
 
-/** One place per page load: choosing a place loads its data, and the name at the top comes back here. */
-async function enter(key: string, first: Stop) {
-  document.querySelectorAll<HTMLButtonElement>('#intro button').forEach(b => { b.disabled = true })
-  $('#wait').textContent = t('loading')
-  choosePlace(key)
-  history.replaceState(null, '', `?place=${key}${location.hash}`)
+/** One place per page load: choosing a place loads or builds its map, and the name at the top comes back here. */
+async function enter(p: Place, first: Stop) {
+  document.querySelectorAll<HTMLButtonElement>('#intro button, #intro input').forEach(b => { b.disabled = true })
+  $('#wait').textContent = t(p.live ? 'bWait' : 'loading')
+  choosePlace(p)
+  if (p.live) {
+    $('#found').innerHTML = ''; $('#intro .rest').hidden = true
+    $('#built').innerHTML = (['homes', 'water', 'children', 'sites'] as const).map(s => `<li id="b-${s}" hidden></li>`).join('')
+    const WORD: Record<string, Key> = { homes: 'bHomes', water: 'bWater', children: 'bChildren', sites: 'bSites' }
+    progress.run = (s, n) => { const li = $(`#b-${s}`); if (li.hidden) { li.hidden = false; const [a, b] = say(WORD[s], { n: '|' }).split('|'); li.innerHTML = `${esc(a)}<b>0</b>${esc(b)}` } count(li.querySelector('b')!, n, 350) }
+  }
+  history.replaceState(null, '', `${placeQuery(p)}${location.hash}`)
   try {
     const app = await import('./app')
     await app.start(first)
     $('main').inert = false
     $('#intro').classList.add('gone')
     setTimeout(() => $('#intro').replaceChildren(), 700)
-  } catch (e) { console.error(e); globe($<HTMLCanvasElement>('#globe'), PLACES, buttons); $('#wait').innerHTML = `${t(/webgl/i.test(String(e)) ? 'noWebgl' : 'loadFail')} <a href="">${t('again')}</a>` }
+  } catch (e) { console.error(e); $('#wait').innerHTML = `${t(/webgl/i.test(String(e)) ? 'noWebgl' : /few-homes/.test(String(e)) ? 'bFew' : 'loadFail')} <a href="/">${t('again')}</a>` }
 }
 
 $('#intro').innerHTML = `<div class="open"><canvas id="globe" aria-hidden="true"></canvas><div>
-  <p class="brand">${amaPicture}${t('name')}</p><h1>${t('introA')}</h1><p>${t('introB')}</p><p class="q">${t('introQ')}</p>
-  <div class="places" role="group" aria-label="${t('pick')}">${PLACES.map(p => `<button data-p="${p.key}"><b>${esc(p.country)}</b><span>${esc(p.tease)}</span></button>`).join('')}</div>
-  <p id="wait" role="status"></p><p><button class="link" id="photohome">${t('photoHome')}</button></p>
-  <p class="src">${t('sources')}: <a href="https://www.who.int/news-room/fact-sheets/detail/drowning" target="_blank" rel="noopener">WHO fact sheet on drowning, May 2026</a></p></div></div>`
+  <p class="brand">${amaPicture}${t('name')}</p><h1>${t('introA')}</h1><p>${t('introB')}</p>
+  <form id="search"><label for="q">${t('introQ')}</label><div><input id="q" autocomplete="off" maxlength="80" placeholder="${t('findPlace')}"><button class="primary">${t('findGo')}</button></div></form><div id="found" role="group"></div>
+  <p id="wait" role="status"></p><ul id="built"></ul>
+  <div class="rest"><p class="or">${t('pick')}</p><div class="places" role="group" aria-label="${t('pick')}">${PLACES.map(p => `<button data-p="${p.key}"><b>${esc(p.name)}</b><span>${esc(p.country)}</span></button>`).join('')}</div>
+  <p><button class="link" id="photohome">${t('photoHome')}</button></p>
+  <p class="src">${t('sources')}: <a href="https://www.who.int/news-room/fact-sheets/detail/drowning" target="_blank" rel="noopener">WHO fact sheet on drowning, May 2026</a></p></div></div></div>`
 const buttons = [...document.querySelectorAll<HTMLButtonElement>('#intro [data-p]')]
-buttons.forEach(b => { b.onclick = () => void enter(b.dataset.p!, 'try') })
+buttons.forEach((b, i) => { b.onclick = () => void enter(PLACES[i], 'find') })
 $('#photohome').onclick = () => openPhoto()
-const q = new URLSearchParams(location.search), asked = q.get('place'), stop = ['try', 'plan', 'morning', 'report', 'ask'].find(s => s === q.get('go')) as Stop | undefined
-if (PLACES.some(p => p.key === asked)) void enter(asked!, stop ?? 'plan')
-else globe($<HTMLCanvasElement>('#globe'), PLACES, buttons)
+$('#search').onsubmit = async e => {
+  e.preventDefault(); const q = $<HTMLInputElement>('#q').value.trim(); if (!q) return
+  $('#wait').textContent = t('findBusy'); $('#found').innerHTML = ''
+  try {
+    const list = await search(q); $('#wait').textContent = list.length ? '' : t('findNone')
+    $('#found').innerHTML = list.map((f: Found, i) => `<button data-f="${i}"><b>${esc(f.name)}</b> <span>${esc([f.region, f.country].filter(Boolean).join(', '))}</span></button>`).join('')
+    const chips = [...document.querySelectorAll<HTMLButtonElement>('#found button')]
+    chips.forEach((b, i) => { b.onclick = () => void enter(livePlace(list[i].name, list[i].country, list[i].lat, list[i].lon), 'find') })
+    turn?.(list, chips); chips[0]?.focus()
+  } catch { $('#wait').textContent = t('findFail') }
+}
+const asked = placeFrom(location.search), room = ROOMS.find(s => s === new URLSearchParams(location.search).get('go'))
+const turn = asked ? null : globe($<HTMLCanvasElement>('#globe'), PLACES, buttons)
+if (asked) void enter(asked, room ?? 'find')
 
 if (import.meta.env.DEV) Object.assign(window, { showPhoto: async (url: string, l: unknown) => (await import('./photo')).show(url, l as never) })
