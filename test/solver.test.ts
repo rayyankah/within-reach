@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { areaLimit, assign, buildProblem, busiestFirst, DEFAULTS, evenSpread, rng, scorer, sensitivity, solve, type Cell, type Centre } from '../src/solver'
+import { areaLimit, assign, buildProblem, busiestFirst, centresFor, DEFAULTS, evenSpread, rng, scorer, sensitivity, solve, type Cell, type Centre } from '../src/solver'
 
 function random(seed: number, nCells = 40, nCentres = 9, k = 3, extra = {}) {
   const r = rng(seed)
@@ -17,6 +17,14 @@ describe('solver', () => {
     const p = buildProblem([{ x: 0, y: 0, near: 0, other: 40 }, { x: 100, y: 0, near: 20, other: 0 }], [{ id: 'a', x: 0, y: 0, area: 'u' }], { ...DEFAULTS, k: 1 })
     const plan = solve(p)
     expect(plan.near).toBe(20); expect(plan.places).toBe(25)
+  })
+  it('says how many centres reach a goal, and that many really do', () => {
+    for (let s = 1; s <= 20; s++) {
+      const p = random(s, 60, 12), most = centresFor(p, Infinity, 12, Infinity), goal = most.near * 0.6, need = centresFor(p, goal, 12, Infinity)
+      expect(need.near).toBeGreaterThanOrEqual(goal - 1e-6); expect(need.chosen.length).toBeLessThanOrEqual(most.chosen.length)
+      let best = 0; for (const c of subsets(12, Math.min(3, need.chosen.length - 1))) best = Math.max(best, assign(p, c).near)
+      if (need.chosen.length > 4) expect(best).toBeLessThan(goal + 1e-6) // three centres could not have done it
+    }
   })
   it('never overfills a centre, counts a child twice, or exceeds the walk limit', () => {
     for (let s = 1; s <= 30; s++) {

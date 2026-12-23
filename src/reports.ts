@@ -3,6 +3,17 @@ import type { Cell } from './solver'
 export interface Home { x: number; y: number; cell: number; near: boolean }
 export interface Report { x: number; y: number; fenced: 'yes' | 'no' | 'unknown'; children: number | null }
 
+/** The water's edge moves outwards by `rise` metres. In each cell the children of homes that are now close to it count as beside water. */
+export function highWater(cells: Cell[], homes: Home[], toWater: ArrayLike<number>, limit: number): { cells: Cell[]; homes: Home[] } {
+  const dry = new Map<number, number>(), wet = new Map<number, number>()
+  const now = homes.map((h, i) => {
+    if (h.near || h.cell < 0) return h
+    dry.set(h.cell, (dry.get(h.cell) ?? 0) + 1); if (toWater[i] > limit) return h
+    wet.set(h.cell, (wet.get(h.cell) ?? 0) + 1); return { ...h, near: true }
+  })
+  return { homes: now, cells: cells.map((c, i) => { const n = wet.get(i); if (!n) return c; const moved = (c.other * n) / dry.get(i)!; return { ...c, near: c.near + moved, other: c.other - moved } }) }
+}
+
 /**
  * Move children into the "beside water" group after confirmed reports.
  * Share of a cell = homes within `radius` metres of any water / all mapped homes in the cell.

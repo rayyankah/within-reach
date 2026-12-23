@@ -2,7 +2,8 @@ import { cells, demoCentres, homes, nearMetres } from './data'
 import { areaLimit, DEFAULTS, type Centre, type Options, type Plan } from './solver'
 import { fromLink } from './link'
 import type { Count } from './kit'
-import type { Report } from './reports'
+import { highWater, type Report } from './reports'
+import { homeWater, measure, paintFlood } from './high-water'
 import { place } from './places'
 import { isSecret, newSecret } from './desk'
 import type { Work } from './work'
@@ -43,6 +44,18 @@ export const onResult = (f: typeof listener) => { listener = f }
 
 const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
 worker.postMessage({ type: 'setup', cells, homes, radius: nearMetres } satisfies Setup)
+/** How many metres the water's edge has moved out. A question for this visit only, so it is never saved. */
+export let rise = 0
+/** The children beside water right now, counting the wider water. */
+export let cellsNow = cells
+export async function setRise(m: number) {
+  rise = m
+  if (m > 0) { const first = !homeWater.length; await measure(); if (first) worker.postMessage({ type: 'depth', toWater: homeWater }) }
+  if (rise !== m) return null // moved on while the map was being measured
+  cellsNow = m ? highWater(cells, homes, homeWater, nearMetres + m).cells : cells
+  if (homeWater.length) paintFlood(m)
+  return replan()
+}
 let id = 0
 let waiting: ((a: Answer) => void)[] = []
 const sides = new Map<number, (p: Plan[]) => void>()
@@ -66,6 +79,6 @@ export function replan(): Promise<Answer> {
   const list = centres(), index = new Map(list.map((c, i) => [c.id, i])), pick = (ids: string[]) => ids.flatMap(n => index.get(n) ?? [])
   const opt: Options = { ...DEFAULTS, k: Math.min(state.k, list.length), areaCap: state.fair ? unionLimit() : 1e9, must: pick(state.must), never: pick(state.never) }
   const reports = state.reports.map(({ x, y, fenced, children }) => ({ x, y, fenced, children }))
-  worker.postMessage({ type: 'plan', id: ++id, version: JSON.stringify([reports, list, state.kids]), scale: scale(), centres: list, reports, opt } satisfies Ask)
+  worker.postMessage({ type: 'plan', id: ++id, version: JSON.stringify([reports, list, state.kids, rise]), rise, scale: scale(), centres: list, reports, opt } satisfies Ask)
   return new Promise(ok => { waiting.push(ok) })
 }

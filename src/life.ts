@@ -3,7 +3,7 @@
 import { cells, homes, toLngLat, type LngLat } from './data'
 import { map } from './map'
 import { rng, type Plan } from './solver'
-import { centres } from './state'
+import { cellsNow, centres } from './state'
 import { $ } from './ui'
 
 interface Dot { from: LngLat; to: LngLat | null; leave: number; walk: number; near: boolean; seed: number; lostFrom?: number; lostUntil?: number } // lost: not arrived, and nobody knows yet where the child is
@@ -29,7 +29,7 @@ export function scene(plan: Plan | null): Scene {
       dots.push({ from: home(f.cell, f.near), to: doors[f.slot].at, leave, walk, near: f.near, seed: r() }); doors[f.slot].n++; doors[f.slot].arrive.push(leave + walk)
     }
   }
-  const left = cells.map((c, i) => Math.max(0, c.near - (served.get(i) ?? 0))), without = left.reduce((a, b) => a + b, 0), each = Math.max(1, Math.ceil(without / MOST))
+  const left = cellsNow.map((c, i) => Math.max(0, c.near - (served.get(i) ?? 0))), without = left.reduce((a, b) => a + b, 0), each = Math.max(1, Math.ceil(without / MOST))
   let c2 = 0
   left.forEach((n, i) => { c2 += n / each; while (c2 >= 1) { c2--; dots.push({ from: home(i, true), to: null, leave: 0, walk: 0, near: true, seed: r() }) } })
   return { dots, doors, each, without, served: plan?.near ?? 0 }

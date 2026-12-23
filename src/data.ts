@@ -35,14 +35,14 @@ const [lon0, lat0]: LngLat = area.origin
 export const toLngLat = (x: number, y: number): LngLat => [lon0 + x / area.kx, lat0 + y / area.ky]
 export const toXY = (lon: number, lat: number) => ({ x: (lon - lon0) * area.kx, y: (lat - lat0) * area.ky })
 
-export const unions: Union[] = area.unions
+export const unions: Union[] = area.unions.map((u: Union) => ({ ...u, name: u.name[0].toUpperCase() + u.name.slice(1) })) // a part with no named village is called South-west
 export const nearMetres: number = area.nearMetres
 export const waterCorners = corners as [LngLat, LngLat, LngLat, LngLat]
 export const drawnPonds: LngLat[][] = ponds
 export const homePoints: LngLat[] = homeRows.map(h => [h[0], h[1]])
 export const homes: Home[] = homeRows.map(h => ({ ...toXY(h[0], h[1]), cell: h[2], near: !!h[3] }))
 export const cells: Cell[] = area.cells.map(c => ({ x: c[0], y: c[1], near: c[2], other: c[3] }))
-export const demoCentres: Centre[] = area.centres.map(c => ({ id: c.id, x: c.x, y: c.y, area: unions[c.u].name, kind: c.kind }))
+export const demoCentres: Centre[] = area.centres.map(c => ({ id: c.id.replace(/\s*[.,;]+$/, ''), x: c.x, y: c.y, area: unions[c.u].name, kind: c.kind }))
 
 /** Name of the local area that contains a point, or null outside the district. */
 export function unionAt(lon: number, lat: number): string | null {

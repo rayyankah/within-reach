@@ -1,25 +1,27 @@
 // Planning runs here so the page never freezes while a slider moves.
-import { applyReports, type Home, type Report } from './reports'
-import { assign, buildProblem, busiestFirst, evenSpread, solve, VERSIONS, type Cell, type Centre, type Options, type Plan, type Problem } from './solver'
+import { applyReports, highWater, type Home, type Report } from './reports'
+import { assign, buildProblem, busiestFirst, centresFor, evenSpread, solve, VERSIONS, type Cell, type Centre, type Options, type Plan, type Problem } from './solver'
 
 export interface Setup { type: 'setup'; cells: Cell[]; homes: Home[]; radius: number }
-export interface Ask { type: 'plan'; id: number; version: string; scale: number; centres: Centre[]; reports: Report[]; opt: Options }
+export interface Depth { type: 'depth'; toWater: Float32Array }
+export interface Ask { type: 'plan'; id: number; version: string; rise: number; scale: number; centres: Centre[]; reports: Report[]; opt: Options }
 export interface Answer { type: 'plan'; id: number; plan: Plan; nearChildren: number; ranks: number[] }
 export interface Even { type: 'even'; id: number; near: number; walk: number; plan: Plan | null; busy: number }
 /** Extra questions about the same homes: score these sites, or solve with other options. */
-export type Job = { chosen: number[] } | { opt: Partial<Options> } | { even: number }
+export type Job = { chosen: number[] } | { opt: Partial<Options> } | { even: number } | { goal: number; most: number; areaCap: number }
 export interface SideAsk { type: 'side'; id: number; jobs: Job[] }
 export interface SideAnswer { type: 'side'; id: number; plans: Plan[] }
 export interface Firmness { type: 'firm'; id: number; counts: number[] }
 
-let base: Cell[] = [], homes: Home[] = [], radius = 50
+let base: Cell[] = [], homes: Home[] = [], radius = 50, toWater: Float32Array = new Float32Array(0)
 let problem: Problem | null = null, version = '', latest = 0
 
-onmessage = ({ data }: MessageEvent<Setup | Ask | SideAsk>) => {
+onmessage = ({ data }: MessageEvent<Setup | Depth | Ask | SideAsk>) => {
+  if (data.type === 'depth') { toWater = data.toWater; return }
   if (data.type === 'setup') { base = data.cells; homes = data.homes; radius = data.radius; return }
   if (data.type === 'side') {
     const p = problem!
-    const plans = data.jobs.map(j => 'chosen' in j ? assign(p, j.chosen) : 'even' in j ? typicalEven({ ...p, opt: { ...p.opt, k: j.even } }).plan : solve({ ...p, opt: { ...p.opt, ...j.opt } }))
+    const plans = data.jobs.map(j => 'chosen' in j ? assign(p, j.chosen) : 'goal' in j ? centresFor(p, j.goal, j.most, j.areaCap) : 'even' in j ? typicalEven({ ...p, opt: { ...p.opt, k: j.even } }).plan : solve({ ...p, opt: { ...p.opt, ...j.opt } }))
     return postMessage({ type: 'side', id: data.id, plans } satisfies SideAnswer)
   }
   latest = data.id
@@ -36,7 +38,9 @@ function typicalEven(p: Problem) {
 
 function answer(ask: Ask) {
   if (!problem || ask.version !== version) {
-    problem = buildProblem(applyReports(ask.scale === 1 ? base : base.map(c => ({ ...c, near: c.near * ask.scale, other: c.other * ask.scale })), homes, ask.reports, radius), ask.centres, ask.opt)
+    const all = ask.scale === 1 ? base : base.map(c => ({ ...c, near: c.near * ask.scale, other: c.other * ask.scale }))
+    const now = ask.rise > 0 && toWater.length ? highWater(all, homes, toWater, radius + ask.rise) : { cells: all, homes }
+    problem = buildProblem(applyReports(now.cells, now.homes, ask.reports, radius), ask.centres, ask.opt)
     version = ask.version
   }
   const p = problem

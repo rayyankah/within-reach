@@ -6,7 +6,7 @@ import { addCount, dayTo, hidePhone, listen, showPhone, startDay, stopDay } from
 import { readCount } from './kit'
 import { startLife } from './life'
 import { toLink } from './link'
-import { closePopup, drawPlan, flyTo, givePoint, isPlacing, map, REACH, showAll, showRisk, showView, startMap } from './map'
+import { closePopup, drawPlan, flyTo, givePoint, isPlacing, map, REACH, showAll, showRisk, showView, startMap, useFlat } from './map'
 import { startMorning, stopMorning } from './morning'
 import { drawOpen, openTo, phone, startOpen } from './open'
 import { buildPanel, refresh, showCentre } from './panel'
@@ -85,9 +85,9 @@ export async function start(first: Stop) {
   openTo.next = () => go('day'); dayTo.next = () => go('results'); resultsTo.plan = () => go('plan'); phone.show = id => { if (at !== 'day') go('day'); showPhone(id) }
   startMap({ centre: i => (at === 'try' ? void tapDoor(i) : at === 'morning' || at === 'day' ? undefined : showCentre(i)), report: showReport })
   startLife(); listen()
-  // A browser that runs low on memory can switch its graphics off. The plan is saved, so loading again brings everything back.
+  // A browser that runs low on memory can switch its graphics off. The plan is saved, so the page comes back on the same step with a map that needs no 3D graphics.
   map.getCanvas().addEventListener('webglcontextlost', () => {
-    setTimeout(() => { if (map.getCanvas().getContext('webgl2')?.isContextLost()) { toast(say('lostMap')); $('#toast p').insertAdjacentHTML('beforeend', ` <a href="">${t('again')}</a>`) } }, 3000)
+    setTimeout(() => { if (map.getCanvas().getContext('webgl2')?.isContextLost()) { useFlat(); location.href = `${placeQuery()}&go=${at ?? 'find'}` } }, 1500)
   })
   onResult(what => { if (what === 'plan') { drawPlan(); if (at === 'open') drawOpen() } refresh() })
   addEventListener('keydown', e => { if (e.key === 'Escape' && isPlacing()) { givePoint(null); toast('') } else if (e.key === 'Escape') closePopup() })

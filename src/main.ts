@@ -13,6 +13,7 @@ import { choosePlace, livePlace, KISUMU, placeFrom, placeQuery, PLACES, progress
 import { $, count, esc, t } from './ui'
 import { say, type Key } from './words'
 
+if (new URLSearchParams(location.search).has('flat')) try { sessionStorage.setItem('within-reach/flat', '1') } catch { /* private mode */ } // ?flat shows the map that needs no 3D graphics
 const ROOMS = ['find', 'try', 'plan', 'morning', 'open', 'day', 'results', 'ask'] as const
 $('#app').innerHTML = `<main inert><div id="map" role="application"></div>
   <header id="bar"><a href="/" class="brand" title="${t('change')}">${t('name')}<small id="where"></small></a><nav id="stops" aria-label="Steps"></nav></header><button id="sound" class="quiet"></button><button id="askany" class="quiet" data-go="ask">${t('askAny')}</button>
@@ -39,7 +40,7 @@ async function enter(p: Place, first: Stop) {
     $('main').inert = false
     $('#intro').classList.add('gone')
     setTimeout(() => $('#intro').replaceChildren(), 700)
-  } catch (e) { clearTimeout(slow); console.error(e); $('#wait').innerHTML = `${t(/webgl/i.test(String(e)) ? 'noWebgl' : /few-homes/.test(String(e)) ? 'bFew' : 'loadFail')} <a href="/">${t('again')}</a>` }
+  } catch (e) { clearTimeout(slow); console.error(e); document.querySelectorAll<HTMLButtonElement>('#intro button, #intro input').forEach(b => { b.disabled = false }); $('#wait').innerHTML = `${t(/few-homes/.test(String(e)) ? 'bFew' : 'loadFail')} <a href="/">${t('again')}</a>` }
 }
 
 const READY = [KISUMU, ...PLACES] // these open without waiting
@@ -49,7 +50,7 @@ $('#intro').innerHTML = `<div class="open"><canvas id="globe" aria-hidden="true"
   <p id="wait" role="status"></p><ul id="built"></ul>
   <div class="rest"><p class="or">${t('pick')}</p><div class="places" role="group" aria-label="${t('pick')}">${READY.map(p => `<button data-p="${p.key}"><b>${esc(p.name)}</b><span>${esc(p.country)}</span></button>`).join('')}</div>
   <p><button class="link" id="photohome">${t('photoHome')}</button></p>
-  <p class="src">${t('sources')}: <a href="https://www.who.int/news-room/fact-sheets/detail/drowning" target="_blank" rel="noopener">WHO fact sheet on drowning, May 2026</a></p></div></div></div>`
+  <p class="src"><b class="made">SLAYHACKS 2026</b> ${t('sources')}: <a href="https://www.who.int/news-room/fact-sheets/detail/drowning" target="_blank" rel="noopener">WHO fact sheet on drowning, May 2026</a></p></div></div></div>`
 const buttons = [...document.querySelectorAll<HTMLButtonElement>('#intro [data-p]')]
 buttons.forEach((b, i) => { b.onclick = () => void enter(READY[i], 'find') })
 $('#photohome').onclick = () => openPhoto()

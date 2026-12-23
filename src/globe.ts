@@ -27,7 +27,7 @@ export function globe(canvas: HTMLCanvasElement, pins: Pin[], buttons: HTMLEleme
   const project = (a: number, b: number, r: number): [number, number, number] => {
     const p = b * rad, l = (a - lon) * rad, q = lat * rad, c = Math.sin(q) * Math.sin(p) + Math.cos(q) * Math.cos(p) * Math.cos(l)
     const x = Math.cos(p) * Math.sin(l), y = Math.cos(q) * Math.sin(p) - Math.sin(q) * Math.cos(p) * Math.cos(l)
-    return [r + x * r * 0.96, r - y * r * 0.96, c]
+    return [r + x * r * 0.88, r - y * r * 0.88, c]
   }
   // For every point of the disc: which row of the flat map it shows, and how far east of the centre it is.
   const world = flat(), row = new Int32Array(S * S).fill(-1), east = new Float32Array(S * S), skin = document.createElement('canvas')
@@ -50,11 +50,13 @@ export function globe(canvas: HTMLCanvasElement, pins: Pin[], buttons: HTMLEleme
   function draw() {
     const w = size(), r = w / 2
     g.clearRect(0, 0, w, w)
-    g.beginPath(); g.arc(r, r, r * 0.96, 0, 7); const sea = g.createRadialGradient(r * 0.7, r * 0.6, r * 0.1, r, r, r); sea.addColorStop(0, '#12566a'); sea.addColorStop(1, '#07222c'); g.fillStyle = sea; g.fill()
-    wrap(); g.drawImage(skin, r * 0.04, r * 0.04, r * 1.92, r * 1.92)
-    pins.forEach((p, i) => {
-      const [x, y, c] = project(p.lon, p.lat, r)
-      if (c <= 0.05) return
+    g.beginPath(); g.arc(r, r, r * 0.88, 0, 7); const sea = g.createRadialGradient(r * 0.7, r * 0.6, r * 0.1, r, r, r); sea.addColorStop(0, '#12566a'); sea.addColorStop(1, '#07222c'); g.fillStyle = sea; g.fill()
+    wrap(); g.drawImage(skin, r * 0.12, r * 0.12, r * 1.76, r * 1.76)
+    const drawn: [number, number][] = [], order = pins.map((_, i) => i).sort((a, b) => +(b === active) - +(a === active)) // two places close together share one door
+    order.forEach(i => {
+      const p = pins[i], [x, y, c] = project(p.lon, p.lat, r)
+      if (c <= 0.12 || drawn.some(q => Math.hypot(q[0] - x, q[1] - y) < r * 0.09)) return
+      drawn.push([x, y])
       const s = r * (i === active ? 0.085 : 0.055) // the same open door as on the map
       g.beginPath(); g.moveTo(x - s, y); g.lineTo(x - s, y - s * 1.5); g.arc(x, y - s * 1.5, s, Math.PI, 0); g.lineTo(x + s, y); g.closePath()
       const halo = g.createRadialGradient(x, y - s, 0, x, y - s, s * 4); halo.addColorStop(0, 'rgba(255,107,74,.55)'); halo.addColorStop(1, 'rgba(255,107,74,0)')

@@ -134,7 +134,7 @@ const KIND: [RegExp, string][] = [[/kindergarten|preschool|day_?care|child_?care
 export const kindOf = (c: string) => KIND.find(([r]) => r.test(c))?.[1] ?? null
 const nameOf = (p: Record<string, any>): string => {
   let n: any = {}; try { n = JSON.parse(p.names ?? '{}') } catch { /* no names */ }
-  return String(n.common?.en ?? p['@name'] ?? n.primary ?? '').replace(/\s+/g, ' ').trim().slice(0, 60)
+  return String(n.common?.en ?? p['@name'] ?? n.primary ?? '').replace(/\s+/g, ' ').trim().slice(0, 60).replace(/\s*[.,;]+$/, '')
 }
 /** The same school often appears twice. Keep the better named one within 80 m, then thin out until there are at most `most`. */
 export function tidySites(list: Site[], metres: (a: [number, number], b: [number, number]) => number, most: number): Site[] {

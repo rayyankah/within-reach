@@ -189,6 +189,14 @@ export function solve(p: Problem, maxRounds = 6, kicks = 12): Plan {
   return assign(p, chosen)
 }
 
+/** About how many centres does it take to give `goal` places to children beside water? Adds the next best centre each time without swaps, so it is quick, and it can name a few more than the best plan would need but never fewer. */
+export function centresFor(p: Problem, goal: number, most: number, areaCap: number): Plan {
+  const q = { ...p, opt: { ...p.opt, k: most, areaCap } }, line = solve(q, 0, 0).chosen
+  let low = 1, high = line.length
+  while (low < high) { const mid = (low + high) >> 1; if (assign(q, line.slice(0, mid)).near >= goal) high = mid; else low = mid + 1 }
+  return assign(q, line.slice(0, high))
+}
+
 export function rng(seed: number): () => number {
   return () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
 }
