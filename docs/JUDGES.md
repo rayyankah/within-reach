@@ -1,0 +1,22 @@
+# Judges' guide: the whole app in five minutes
+
+Open [within-reach-inky.vercel.app](https://within-reach-inky.vercel.app). You do not need an account.
+
+1. **Find (1 minute).** Type a town that you know and press Search, or type Kisumu. The app builds the map while you watch. Homes beside water are red. If you want fixed data, choose one of the three prepared places instead.
+2. **Choose (1 minute).** Press "Choose where to open". Pick five doors yourself and compare them with the plan. Then move the slider and watch the centres and the yearly cost change. Tap any door to overrule the plan.
+3. **Get ready (1 minute).** Open the third step and choose a centre. Tick the list. Press "Write the invitation in any language", type a language that you speak and check the result. When every step is ticked, the code for the caregiver's phone appears.
+4. **Every morning (1 minute).** Press "Take the register yourself". Children arrive on their own. At half past nine three of them are missing. Mark Musa as at home, Eli as on the way, and press "Nobody answers" for Isaac. Watch the office next to the phone.
+5. **Report (1 minute).** See the month, the centres to visit first, and the letter.
+
+Things worth trying: report a pond in your own language, ask "Is 30 much better than 20?", switch the caregiver page to another language, and open the caregiver page on a phone in flight mode after loading it once.
+
+The morning and the month are made up until a real centre is open, and the app says so on the screen. The AI has a free limit for each minute, so if it says that it is busy, wait a moment and try again.
+
+| What to check | Where |
+|---|---|
+| Choosing the centres | `src/solver.ts` |
+| Building a map anywhere | `src/live.ts`, `server/children.ts` |
+| Who is missing, and when a morning may be closed | `src/kit.ts` |
+| Every AI request, its limits and its checks | `server/` |
+| Tests | `test/`, run on every push |
+| Every measured number | `results/`, made by `scripts/` |

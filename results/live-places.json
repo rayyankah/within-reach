@@ -1,0 +1,72 @@
+{
+ "measured": "2026-12-23",
+ "note": "Built live from open data with satellite water, 20 centres, average of 200 even spreads",
+ "places": [
+  {
+   "place": "Kisumu",
+   "country": "Kenya",
+   "homes": 55522,
+   "children": 31951,
+   "besideWater": 1034,
+   "plan": 466,
+   "even": 135,
+   "line": "Out of 500 places in all.",
+   "ready": 12.161
+  },
+  {
+   "place": "Thatta",
+   "country": "Pakistan",
+   "homes": 33696,
+   "children": 8988,
+   "besideWater": 395,
+   "plan": 256,
+   "even": 49,
+   "line": "Out of 498 places in all.",
+   "ready": 13.974
+  },
+  {
+   "place": "Iquitos",
+   "country": "Peru",
+   "homes": 63812,
+   "children": 4207,
+   "besideWater": 343,
+   "plan": 256,
+   "even": 94,
+   "line": "Out of 500 places in all.",
+   "ready": 12.399
+  },
+  {
+   "place": "Dhaka",
+   "country": "Bangladesh",
+   "homes": 85421,
+   "children": 81164,
+   "besideWater": 11660,
+   "plan": 500,
+   "even": 407,
+   "line": "Out of 500 places in all.",
+   "ready": 16.489
+  },
+  {
+   "place": "Butterworth",
+   "country": "Malaysia",
+   "homes": 54055,
+   "children": 21540,
+   "besideWater": 12430,
+   "plan": 500,
+   "even": 375,
+   "line": "Out of 500 places in all.",
+   "ready": 14.815
+  },
+  {
+   "place": "Porto-Novo",
+   "country": "Benin",
+   "homes": 116915,
+   "children": 40556,
+   "besideWater": 973,
+   "plan": 407,
+   "even": 82,
+   "line": "Out of 500 places in all.",
+   "ready": 20.141
+  }
+ ]
+}

@@ -14,7 +14,7 @@ export interface Bundle {
 export type Stage = 'homes' | 'water' | 'children' | 'sites'
 export interface Box { x0: number; y0: number; n: number; west: number; east: number; north: number; south: number } // n x n tiles at zoom 14
 
-const TILES = 'https://tiles.overturemaps.org/2026-12-16.0', POP = 'https://worldpop.arcgis.com/arcgis/rest/services'
+const TILES = 'https://tiles.overturemaps.org', POP = 'https://worldpop.arcgis.com/arcgis/rest/services'
 const Z = 14, NEAR = 50, ENOUGH = 45_000 // homes; past this a wider box would only slow the plan down
 const lonOf = (x: number, z = Z) => (x / 2 ** z) * 360 - 180
 const latOf = (y: number, z = Z) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / 2 ** z))) * 180) / Math.PI
@@ -28,10 +28,13 @@ export function boxAround(lon: number, lat: number, n: number): Box {
 
 interface Shape { type: 1 | 2 | 3; rings: Ring[]; p: Record<string, any>; inTile: boolean }
 const archives = new Map<string, PMTiles>()
+/** Overture keeps only its two newest releases online. If the one this app was tested with is gone, use the newest. */
+export const release = { name: '2026-12-16.0' }
+let newest: Promise<void> | null = null
+const renew = () => (newest ??= fetch('https://stac.overturemaps.org/catalog.json', { signal: AbortSignal.timeout(10_000) }).then(r => r.json()).then(j => { if (/^\d{4}-\d\d-\d\d\.\d+$/.test(j.latest) && j.latest !== release.name) { release.name = j.latest; archives.clear() } }))
 async function tile(theme: string, z: number, x: number, y: number, layers: string[]): Promise<Record<string, Shape[]>> {
-  const a = archives.get(theme) ?? new PMTiles(`${TILES}/${theme}.pmtiles`); archives.set(theme, a)
-  const get = () => a.getZxy(z, x, y)
-  const got = await get().catch(() => new Promise(r => setTimeout(r, 700)).then(get)) as Awaited<ReturnType<typeof get>>
+  const get = () => { const a = archives.get(theme) ?? new PMTiles(`${TILES}/${release.name}/${theme}.pmtiles`); archives.set(theme, a); return a.getZxy(z, x, y) }
+  const got = await get().catch(() => new Promise(r => setTimeout(r, 700)).then(get)).catch(() => renew().then(get)) as Awaited<ReturnType<typeof get>>
   const out: Record<string, Shape[]> = Object.fromEntries(layers.map(l => [l, []])); if (!got) return out
   const v = new VectorTile(new PbfReader(new Uint8Array(got.data)))
   for (const l of layers) {

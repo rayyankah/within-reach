@@ -1,22 +1,24 @@
 # Within Reach
 
-**The water is within reach. Someone watching should be too.**
+Within Reach helps a childcare programme choose where to open its centres, get each one ready, and find out every morning which child has not arrived. It works for any town or village on earth.
 
-About 300,000 people drown every year, and nearly a quarter of them are children under five ([WHO, 2026](https://www.who.int/news-room/fact-sheets/detail/drowning)). The World Health Organization says supervised childcare in the community can reduce the risk, and childcare is part of the [PROTECT strategies](https://www.who.int/news/item/23-07-2026-who-launches-seven-strategies-to-prevent-drowning) it launched in July 2026. But a programme with money for twenty centres still has to decide where they go.
+**Open it: [within-reach-inky.vercel.app](https://within-reach-inky.vercel.app)** · [Judges' guide](docs/JUDGES.md) · [Privacy](PRIVACY.md)
 
-Within Reach is a planning map for that decision. It shows where small children live closest to open water, picks the sites that would reach them, and gives a reason for each one. People who live there can report a pond the map is missing, by speaking or typing in their own language.
+About 300,000 people drown every year, and nearly a quarter of them are children under five ([WHO, 2026](https://www.who.int/news-room/fact-sheets/detail/drowning)). In the Mekong floods of 2000 and 2001, 642 children died. Drowning was the main cause, and many of the children who drowned had been left at home while their parents were out looking for help, food or work. In 2001, 810 temporary childcare centres opened across the delta ([case study](https://preventionweb.net/files/submissions/9958_Casestudy7.pdf)).
 
-## Three places, three stories
+The World Health Organization says that childcare in the community can reduce the risk. In a study in rural Bangladesh where 116,054 children were exposed to the interventions, the risk ratio for children in day-care alone was 0.34 at age one, 0.09 at two and 0.04 at three ([Alonge et al., 2020](https://link.springer.com/article/10.1186/s40621-020-00245-2)). But a centre only protects the children who come. When researchers followed 400 of these centres, daily attendance was below the 80% target, and children aged one and two, who are most at risk, came least regularly ([Injury Prevention, 2022](https://doi.org/10.1136/injuryprev-2020-044066)).
 
-| Place | Why here |
-|---|---|
-| Mayuge, Uganda, on Lake Victoria | In a study of 505 lakeside households, 85.7% had experienced a drowning incident in their area, and 64.2% reported no safety measures such as signs or fences ([Injury Prevention, 2024](https://doi.org/10.1136/ip-2023-045106)). |
-| Sherpur Sadar, Bangladesh | Around 8,000 village day-cares across the country were still closed in July 2026, waiting for a new project phase ([The Daily Star](https://www.thedailystar.net/news/bangladesh/news/who-launches-drowning-prevention-roadmap-bangladeshs-child-care-swimsafe-programmes-remain-stalled-4231901)). |
-| Tam Nong, Vietnam, in the Mekong Delta | In 2001, 810 temporary childcare centres opened across the delta for children whose parents had to leave home to work. In Dong Thap province the idea started in this district ([case study](https://preventionweb.net/files/submissions/9958_Casestudy7.pdf)). |
+That is why this app does not stop at the map.
 
-The same code runs all three. To add a district, put its name and bounding box in `prep/places.py` and run the scripts in `prep/` numbered 10 to 12. They use open data that covers most countries.
+## The five steps
 
-There is good evidence that centres like these work. In a study in rural Bangladesh where 116,054 children were exposed to the interventions, the risk ratio for children in day-care alone was 0.34 at age one, 0.09 at two and 0.04 at three ([Alonge et al., 2020](https://link.springer.com/article/10.1186/s40621-020-00245-2)).
+1. **Find.** Type any place. The app builds a map from open data in about 12 to 20 seconds: every mapped home, estimates of how many small children live there, water, and the schools, halls and places of worship that could be asked for a room. Homes beside water are red. People can report a pond that the map missed, by speaking or typing in their own language, or with a photo. If you know the real number of children, you can correct the estimate.
+2. **Choose.** Set the budget and the planner picks the centres that reach the most children beside water, with a reason for each one and the cost for a year. You can overrule it. You can also play a short game first, where you try to pick five centres yourself.
+3. **Get ready.** A chosen building is not a safe centre yet, so each one gets a list to work through: the room, the gate, the water, two trained carers and the families. AI looks for water that a child could reach in a photo of the yard, and each thing it finds becomes a step on the list. It also writes the invitation in the parents' language. When everything is done, the caregiver scans a code and gets the register on a phone.
+4. **Every morning.** The caregiver taps each child who arrives. At half past nine the phone lists the children who are missing, with the youngest ones who live beside water first. The caregiver calls the family. If nobody answers, someone goes to look, starting with the water, and the clock runs until the child is safe. The morning cannot be closed while a child is unaccounted for. The page works without internet, in twelve languages. The office sees numbers and never a name.
+5. **Report.** After a month the app shows how many children came, how the youngest compare with the others, and which centres need a visit first. AI drafts a letter to the people who pay for the centres, with gaps that the app fills with the real counts.
+
+You can also ask a question in any language at any step, such as "Is 30 much better than 20?".
 
 ## Who decides what
 
@@ -25,27 +27,17 @@ There is good evidence that centres like these work. In a study in rural Banglad
 | Turn a spoken or typed note into a record of the water | AI (Gemini) |
 | Mark open water in a photo | AI (Gemini) |
 | Turn a question into steps the planner can run | AI (Gemini) |
-| Check the record and mark the place | The person reporting |
-| Say what to do about each kind of water | Fixed text, no AI |
-| Choose sites and hand out places | Fixed rules, no AI |
-| Approve the plan | The programme officer |
-
-## Five stops
-
-1. **Your turn.** You have money for five centres. Tap five doors, see how many places go to children beside water, then compare your five with an even spread and with the plan.
-2. **The plan.** Move the budget and the plan moves with it, with a reason for every site it opens.
-3. **One morning.** Watch 9:00 to 13:00 with the plan, with an even spread, or with no centres. Gold lights are children from beside the water walking to an open door. Red lights are children beside mapped water with no place. It is a drawing of the plan, not a record of real children.
-4. **Mark water.** Say it, type it or show a photo. A person checks every report, and the plan is worked out again.
-5. **Ask.** Type a question in any language, such as "Is 30 much better than 20?". AI turns it into steps from a fixed list, and the planner supplies every number. A reply from the AI that contains a digit is thrown away.
-
-It also:
-
-- Marks each choice as firm or close. It solves the plan again with nine mixes of the numbers I chose myself, and counts how often each site still opens. Close calls are the ones to visit first.
-- Lets the officer overrule it: always open a site, or leave one out.
-- Reads a note in the speaker's language and shows what it understood in English. Every field can be corrected before it counts. You can also fill the form in by hand, without AI.
-- Loads a programme's own sites from a CSV file, which stays on the device, and exports the plan as CSV or a printed list.
+| Translate a message to parents, translate it back and compare the facts | AI (Gemini), three separate calls |
+| Draft the letter, with gaps instead of numbers | AI (Gemini) |
+| Say what to do about each kind of water, and what to do when a child is missing | Fixed text, no AI |
+| Choose sites, hand out places, decide who is missing, add up the month | Fixed rules, no AI |
+| Check every report, tick every step, approve the plan, send every message | A person |
 
 ## Results
+
+### Three prepared places
+
+These three have fixed data in this repository, so the numbers can be checked again. The sites in them are simulated.
 
 Twenty sites open, 25 places each, 500 places in all. The numbers are places going to children aged 1-4 who live beside mapped water.
 
@@ -72,6 +64,41 @@ An exact solver (HiGHS) proves the best score any plan could reach under the sam
 | Sherpur Sadar, Bangladesh | 852.8 | 851.9 |
 | Tam Nong, Vietnam | 1207.4 | 1205.8 |
 <!-- /exact -->
+
+### Six places built live
+
+On 23 December 2026 I opened these in the app as a visitor would. The sites are real buildings on open maps, or groups of homes that have none nearby.
+
+| Place | Mapped homes | Children beside water | Spread evenly | Within Reach |
+|---|---|---|---|---|
+| Kisumu, Kenya | 55,522 | 1,034 | 135 | **466** |
+| Thatta, Pakistan | 33,696 | 395 | 49 | **256** |
+| Iquitos, Peru | 63,812 | 343 | 94 | **256** |
+| Porto-Novo, Benin | 116,915 | 973 | 82 | **407** |
+| Dhaka, Bangladesh | 85,421 | 11,660 | 407 | **500** |
+| Butterworth, Malaysia | 54,055 | 12,430 | 375 | **500** |
+
+Twenty centres, about 500 places, average of 200 even spreads (`results/live-places.json`). In Dhaka and Butterworth so many children live beside water that almost any choice does well. In Iquitos the app itself warns that the child number looks too low for so many homes.
+
+### Can the child numbers be trusted?
+
+The prepared places use WorldPop's 2025 estimate. Live places use a different source, which counts children under five in 30 m squares. I compared the two where I had both:
+
+| Place | WorldPop 2025, ages 1 to 4 | Live source, four fifths of under-fives |
+|---|---|---|
+| Mayuge | 54,803 | 54,883 |
+| Sherpur Sadar | 48,479 | 45,761 |
+| Tam Nong | 3,482 | 6,146 |
+
+They agree well in two places and not in the third. This is why the number can be corrected.
+
+### Does the planner always keep its rules?
+
+I ran it on 4,000 small random maps and compared each answer with every possible choice. No rule was broken. It found the best choice in 3,999 of them, and in the other one it reached 99.4% of the best score (`scripts/random-cases.ts`). Another 3,000 random mornings check that the register always counts every child exactly once (`test/kit.test.ts`).
+
+### Does it notice a bad translation?
+
+On 23 December the AI translated an invitation into Luganda, and the translation said that the centre was closing, with the wrong hours. So the app now compares the facts and stops the message if one has changed. I gave it that translation and seven others in which I had changed one fact. It caught all 8, and it raised no alarm on three good ones (`results/translation-check.json`). This is a small test, and a person who speaks the language should still read every message.
 
 ### How well the AI reads notes
 
@@ -113,7 +140,7 @@ npm run dev
 npm test
 ```
 
-The map and planner work without a key. New notes, photos and typed questions need one. The on-screen examples and suggested questions do not.
+The map, the planner, the checklist, the register and the report work without a key. New notes, photos, typed questions, translations and letters need one.
 
 ## Data
 
@@ -121,20 +148,26 @@ The map and planner work without a key. New notes, photos and typed questions ne
 |---|---|---|
 | Homes, Bangladesh | Microsoft Global ML Building Footprints | ODbL |
 | Homes, Uganda and Vietnam | Overture Maps, with Google, Microsoft and OpenStreetMap buildings | ODbL |
-| Children aged 1-4 | WorldPop 2025, R2025A, 100 m | CC BY 4.0 |
+| Children aged 1-4, prepared places | WorldPop 2025, R2025A, 100 m | CC BY 4.0 |
+| Children under five, live places | High Resolution Settlement Layer, Meta and CIESIN (Columbia University), 30 m. WorldPop 2020 where it has no data | CC BY 4.0 |
 | Local areas, Bangladesh | geoBoundaries; Bangladesh Bureau of Statistics, OCHA | CC BY 3.0 IGO |
 | Local areas, Uganda | geoBoundaries; UNHCR | CC BY 3.0 IGO |
 | Local areas, Vietnam | Overture Maps | ODbL |
 | Small ponds | OpenStreetMap contributors, through Overture Maps | ODbL |
-| Water | Contains modified Copernicus Sentinel data, four dates per place, Oct 2025 to Aug 2026 | Copernicus terms |
+| Homes, sites, water shapes and names, live places | Overture Maps, newest release, read in the browser | ODbL and CDLA Permissive 2.0 |
+| Water from satellites, live places | Global Surface Water, European Commission Joint Research Centre, 1984 to 2021, 30 m | Free to use with credit |
+| Place search | Photon by komoot, with OpenStreetMap data | ODbL |
+| Tomorrow's rain | Open-Meteo | CC BY 4.0 |
+| Water, prepared places | Contains modified Copernicus Sentinel data, four dates per place, Oct 2025 to Aug 2026 | Copernicus terms |
 | Globe | Natural Earth | Public domain |
 
 Raw files are not in the repository.
 
 ## Limits
 
-- **The sites are simulated.** Real lists of childcare sites are not public.
-- **Satellite pixels are 10 m wide.** Most small ponds are missed. No water on the map does not mean a place is safe.
+- **No childcare programme has used this yet.** The register and the monthly report have only been tried with made-up classes.
+- **The sites in the three prepared places are simulated.** Elsewhere they are real buildings, but nobody has asked their owners.
+- **Satellite pixels are 10 m wide, and 30 m in live places.** Most small ponds are missed. No water on the map does not mean a place is safe.
 - "Beside water" means within 50 m of mapped water. The research in Bangladesh found most drownings within 20 m of home, but the pixels are too coarse for that.
 - The map keeps water seen on at least two of four dates, so it leaves the flood season out, although drowning is more common in the rainy months. In Tam Nong, water covered 38% of the satellite window in late November and about 6% from January to March (`results/satellite-dates.txt`).
 - Child numbers are estimates, and "homes" are all mapped buildings, including shops and sheds. Some homes are missing.
@@ -142,10 +175,13 @@ Raw files are not in the repository.
 - Counting a place beside water as worth three others, and halving a place's value at the longest walk, are my choices, not findings. In Sherpur Sadar, if water counts for nothing extra, only 25 places go to children beside water.
 - The strongest evidence for this kind of centre comes from Bangladesh. It may not carry over unchanged to other countries. The Uganda study covers drowning at all ages.
 - The comparison shows how well the plan meets its own goal on this data. It does not show drownings prevented, so the app shows no such number.
-- No programme has used this yet.
+- The checklist follows how the Anchal centres in Bangladesh are set up. A programme should compare it with its own rules and with local law.
+- The advice to look in the water first comes from the American Academy of Pediatrics, which writes about pools ([healthychildren.org](https://www.healthychildren.org/English/safety-prevention/at-play/pages/pool-dangers-drowning-prevention-when-not-swimming-time.aspx)). The app applies it to open water.
+- The caregiver page was translated by AI and translated back as a check. Native speakers have not read it yet.
+- The AI has a free limit for each minute and each day. When it is used up, the app says so, and every step can still be done by hand.
 
 ## Privacy
 
-Notes, photos and typed questions go to Google Gemini to be read, and a question is sent together with the names of the sites. The app asks people not to say names and to keep people out of photos. Photos are redrawn smaller first, which removes the location a phone stores in them. A shared plan link holds the plan, your decisions and the marked water, but not the notes. Reports and choices are saved in the browser on that device, not on a server, and can be cleared there. Child numbers are shown per site, never per home.
+Children's names stay on the caregiver's phone. The office gets numbers only. There are no accounts, no analytics and no database. The [privacy page](PRIVACY.md) lists everything that leaves the device.
 
 Built with help from AI coding tools. Code: MIT.
