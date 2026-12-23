@@ -1,0 +1,118 @@
+{
+ "place": "Kisumu, Kenya (the map saved in public/data/saved/kisumu.json)",
+ "date": "2026-12-23",
+ "centres": 20,
+ "placesPerCentre": 25,
+ "how": "Read from the running app: src/state.ts setRise() for each distance, then the same worker that draws the page. The water edge moves outwards evenly. The number of centres needed is searched up to the 60 that the budget slider allows, with the same limit for each area as the page. This is not a flood forecast, because the app does not know how high the ground is.",
+ "rows": [
+  {
+   "metresCloser": 0,
+   "childrenBesideWater": 1034,
+   "sameCentresServe": 473,
+   "newPlanServes": 473,
+   "outOfEvery100": 46,
+   "centresMoved": [],
+   "toProtectTheSameShare": null
+  },
+  {
+   "metresCloser": 20,
+   "childrenBesideWater": 1756,
+   "sameCentresServe": 500,
+   "newPlanServes": 500,
+   "outOfEvery100": 28,
+   "centresMoved": [
+    "Totally Kids Pre School and DayCare",
+    "Joyland Special School",
+    "Christ Embassy Church - Kisumu",
+    "Safe Water and AIDS Project"
+   ],
+   "toProtectTheSameShare": {
+    "centres": 33,
+    "places": 823,
+    "reached": true,
+    "dollarsPerYear": 13728
+   }
+  },
+  {
+   "metresCloser": 40,
+   "childrenBesideWater": 2383,
+   "sameCentresServe": 500,
+   "newPlanServes": 500,
+   "outOfEvery100": 21,
+   "centresMoved": [
+    "Totally Kids Pre School and DayCare",
+    "The Eternal WORD Assembly",
+    "Joyland Special School",
+    "Christ Embassy Church - Kisumu",
+    "Safe Water and AIDS Project"
+   ],
+   "toProtectTheSameShare": {
+    "centres": 46,
+    "places": 1109,
+    "reached": true,
+    "dollarsPerYear": 19136
+   }
+  },
+  {
+   "metresCloser": 60,
+   "childrenBesideWater": 2993,
+   "sameCentresServe": 500,
+   "newPlanServes": 500,
+   "outOfEvery100": 17,
+   "centresMoved": [
+    "Totally Kids Pre School and DayCare",
+    "Joyland Special School",
+    "Christ Embassy Church - Kisumu",
+    "Safe Water and AIDS Project",
+    "Mariwa Church of Christ"
+   ],
+   "toProtectTheSameShare": {
+    "centres": 60,
+    "places": 1370,
+    "reached": true,
+    "dollarsPerYear": 24960
+   }
+  },
+  {
+   "metresCloser": 80,
+   "childrenBesideWater": 3708,
+   "sameCentresServe": 500,
+   "newPlanServes": 500,
+   "outOfEvery100": 13,
+   "centresMoved": [
+    "Totally Kids Pre School and DayCare",
+    "Joyland Special School",
+    "Christ Embassy Church - Kisumu",
+    "Safe Water and AIDS Project",
+    "Mariwa Church of Christ"
+   ],
+   "toProtectTheSameShare": {
+    "centres": 60,
+    "places": 1439,
+    "reached": false,
+    "dollarsPerYear": 24960
+   }
+  },
+  {
+   "metresCloser": 100,
+   "childrenBesideWater": 4494,
+   "sameCentresServe": 500,
+   "newPlanServes": 500,
+   "outOfEvery100": 11,
+   "centresMoved": [
+    "Totally Kids Pre School and DayCare",
+    "Joyland Special School",
+    "Christ Embassy Church - Kisumu",
+    "Hekima School Kisumu",
+    "Safe Water and AIDS Project",
+    "Golden Elites Top School"
+   ],
+   "toProtectTheSameShare": {
+    "centres": 60,
+    "places": 1480,
+    "reached": false,
+    "dollarsPerYear": 24960
+   }
+  }
+ ]
+}

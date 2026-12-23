@@ -1,6 +1,8 @@
+![SLAYHACKS 2026: Within Reach, childcare that keeps small children away from water](docs/images/slayhacks.jpg)
+
 # Within Reach
 
-Within Reach helps a childcare programme choose where to open its centres, get each one ready, and find out every morning which child has not arrived. It works for any town or village on earth.
+I built this for SLAYHACKS 2026. Within Reach helps a childcare programme choose where to open its centres, get each one ready, and find out every morning which child has not arrived. It works for any town or village on earth.
 
 ![One morning on the caregiver's phone](docs/images/morning.gif)
 
@@ -15,7 +17,7 @@ That is why this app does not stop at the map.
 ## The five steps
 
 1. **Find.** Type any place. The app builds a map from open data while you wait. The six towns below took 24 to 36 seconds on my home connection, and Kisumu is kept ready so that it opens at once. The map shows every mapped home, estimates of how many small children live there, water, and the schools, halls and places of worship that could be asked for a room. Homes beside water are red. People can report a pond that the map missed, by speaking or typing in their own language, or with a photo. If you know the real number of children, you can correct the estimate.
-2. **Choose.** Set the budget and the planner picks the centres that reach the most children beside water, with a reason for each one and the cost for a year. You can overrule it. You can also play a short game first, where you try to pick five centres yourself.
+2. **Choose.** Set the budget and the planner picks the centres that reach the most children beside water, with a reason for each one and the cost for a year. You can overrule it. You can also play a short game first, where you try to pick five centres yourself. And you can bring the water up to 100 metres closer, as in a flood, and watch the centres and the cost change.
 3. **Get ready.** A chosen building is not a safe centre yet, so each one gets a list to work through: the room, the gate, the water, two trained carers and the families. AI looks for water that a child could reach in a photo of the yard, and each thing it finds becomes a step on the list. It also writes the invitation in the parents' language. When everything is done, the caregiver scans a code and gets the register on a phone.
 4. **Every morning.** The caregiver taps each child who arrives. At half past nine the phone lists the children who are missing, with the youngest ones who live beside water first. The caregiver calls the family. If nobody answers, someone goes to look, starting with the water, and the clock runs until the child is safe. The morning cannot be closed while a child is unaccounted for. The page works without internet, in twelve languages. Each new count goes to the office by itself within a few seconds, or as soon as there is a connection again. It is locked on the phone, so the office sees numbers, the server sees nothing it can read, and nobody else sees a name.
 5. **Report.** After a month the app shows how many children came, how the youngest compare with the others, and which centres need a visit first. AI drafts a letter to the people who pay for the centres, with gaps that the app fills with the real counts.
@@ -96,6 +98,14 @@ Someone could sort the sites by how many children beside water live near each on
 <!-- /simple -->
 
 So most of the gain comes from knowing who lives beside water. In Kisumu the planner then adds 40 more of these places and makes the average walk 19 metres shorter. In Tam Nong it adds ten. In Mayuge the list gets one place more than the plan, with an average walk that is 53 metres longer. In Sherpur Sadar the list and the plan both lose places to the limit for each area. Without the limit the plan reaches 391 and the list 381, and the limit can be switched off in the app (`scripts/simple-rules.ts`).
+
+### What if the water comes closer?
+
+![The water comes 60 metres closer in Kisumu, and the centres move](docs/images/high-water.gif)
+
+In Kisumu I moved the edge of all mapped water 60 metres outwards. The children beside water went from 1,034 to 2,993. The same 20 centres had a place for 46 of every 100 of them before, and for 17 of every 100 after. Five centres moved. To protect the same share as before, the plan would need about 60 centres, which is $24,960 a year at $416 for each one (`results/high-water.json`).
+
+The water spreads by the same distance everywhere, because the app does not know how high the ground is. So this is a question you can ask the plan, and it is not a flood forecast.
 
 ### Can the child numbers be trusted?
 
@@ -192,6 +202,7 @@ The photo in `docs/images/photo.jpg` is a still from a Pexels video by khanhhoan
 - "Beside water" means within 50 m of mapped water. The research in Bangladesh found most drownings within 20 m of home, but the pixels are too coarse for that.
 - The map keeps water seen on at least two of four dates, so it leaves the flood season out, although drowning is more common in the rainy months. In Tam Nong, water covered 38% of the satellite window in late November and about 6% from January to March (`results/satellite-dates.txt`).
 - Child numbers are estimates, and "homes" are all mapped buildings, including shops and sheds. Some homes are missing.
+- The rising water ignores hills and river banks. It shows how the plan would change, and it cannot say where a flood will go.
 - Walks are straight-line distance times 1.25. Canals without bridges are not considered.
 - Counting a place beside water as worth three others, and halving a place's value at the longest walk, are my choices, not findings. In Sherpur Sadar, if water counts for nothing extra, only 25 places go to children beside water.
 - The strongest evidence for this kind of centre comes from Bangladesh. It may not carry over unchanged to other countries. The Uganda study covers drowning at all ages.

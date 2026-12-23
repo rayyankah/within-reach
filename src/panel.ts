@@ -49,7 +49,11 @@ export function buildPanel(act: Actions) {
   figures(); $('#fix').onclick = () => { const f = $('#fixform'); f.hidden = !f.hidden; if (!f.hidden) $('#fixn').focus() }
   $('#fixform').onsubmit = e => { e.preventDefault(); fixed(Math.round(+$<HTMLInputElement>('#fixn').value)) }; $('#fixno').onclick = () => fixed(null)
   const slider = $<HTMLInputElement>('#k')
-  slider.oninput = () => { state.k = +slider.value; $('#kout').textContent = num(state.k); void replan() }
+  let hush = 0
+  slider.oninput = () => {
+    state.k = +slider.value; $('#kout').textContent = num(state.k); clearTimeout(hush)
+    void replan().then(() => { clearTimeout(hush); hush = window.setTimeout(() => { if (result && !rise && document.body.dataset.stop === 'plan') ama(say('planAma', { k: state.k, n: num(result.plan.near) })) }, 200) }) // the duck repeats the new numbers once the slider rests
+  }
   $<HTMLInputElement>('#each').oninput = e => { state.cost = Math.min(100_000, Math.max(1, +(e.target as HTMLInputElement).value || 1)); save(); bill() }
   $('#playfive').onclick = act.five
   highWater()
