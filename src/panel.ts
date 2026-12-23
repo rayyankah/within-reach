@@ -76,6 +76,7 @@ export function refresh() {
   bill(); if (document.activeElement !== $('#each')) $<HTMLInputElement>('#each').value = String(state.cost)
   $('#b1').style.setProperty('--w', String(plan.near / scale)); $('#b2').style.setProperty('--w', String(even.near / scale)); $('#b3').style.setProperty('--w', String(even.busy / scale))
   count($('#n1'), plan.near); $('#n1b').textContent = num(plan.near); $('#n2').textContent = num(even.near); $('#n3').textContent = num(even.busy)
+  $('#fnear').textContent = num(result.nearChildren) // goes up when somebody reports water
   $('#total').textContent = say('ofPlaces', { n: num(plan.places) })
   $('#walk').textContent = say('walkCost', { a: Math.round(plan.meanWalk), b: Math.round(even.walk) })
   $<HTMLInputElement>('#fair').checked = state.fair; $('#fairNote').textContent = state.fair ? say('fairNote', { a: place.area, n: unionLimit() }) : ''
