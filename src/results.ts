@@ -50,7 +50,7 @@ export function startResults() {
   if (!result) return
   const real = state.counts.filter(c => !c.sample), example = real.length < 3, walks = new Map(result.plan.perCentre.map(c => [c.id, c.meanWalk]))
   const counts = example ? sampleMonth(result.plan) : real, m = addUp(counts, walks), weak = m.rows.filter(r => r.rate < TARGET).slice(0, 4), cost = result.plan.chosen.length * state.cost
-  const facts: Record<string, string> = { centres: num(m.rows.length), places: num(m.rows.length * 25), attendance: pct(m.rate), young: pct(m.young), older: pct(m.older), checks: num(m.checks), minutes: `${num(m.minutes)} minutes`, cost: money(cost), place: place.name, ...(weak.length ? { visit: weak.slice(0, 3).map(r => r.id).join(', ') } : {}) }
+  const facts: Record<string, string> = { centres: num(m.rows.length), places: num(m.rows.length * 25), attendance: pct(m.rate), young: pct(m.young), older: pct(m.older), checks: num(m.checks), minutes: `${num(m.minutes)} minutes`, cost: money(cost), place: place.name, ...(weak.length ? { visit: new Intl.ListFormat('en').format(weak.slice(0, 3).map(r => r.id)) } : {}) }
   $('#results').innerHTML = `<h2>${t('resTitle')}</h2><p class="${example ? 'warn' : 'sub'}">${t(example ? 'resExample' : 'resReal', { n: num(counts.length) })}</p>
     <p class="big"><b>${pct(m.rate)}</b><span>${t('resRate')}</span></p>${line(m)}
     <div class="bars"><div class="evenly"><span>${t('resYoung')}</span><i style="--w:${m.young}"></i><b>${pct(m.young)}</b></div><div class="evenly"><span>${t('resOlder')}</span><i style="--w:${m.older}"></i><b>${pct(m.older)}</b></div></div><p class="sub">${t('resYoungWhy')}</p>

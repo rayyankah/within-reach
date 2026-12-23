@@ -14,7 +14,7 @@ That is why this app does not stop at the map.
 
 ## The five steps
 
-1. **Find.** Type any place. The app builds a map from open data in about 12 to 20 seconds: every mapped home, estimates of how many small children live there, water, and the schools, halls and places of worship that could be asked for a room. Homes beside water are red. People can report a pond that the map missed, by speaking or typing in their own language, or with a photo. If you know the real number of children, you can correct the estimate.
+1. **Find.** Type any place. The app builds a map from open data while you wait. The six towns below took 24 to 36 seconds on my home connection, and Kisumu is kept ready so that it opens at once. The map shows every mapped home, estimates of how many small children live there, water, and the schools, halls and places of worship that could be asked for a room. Homes beside water are red. People can report a pond that the map missed, by speaking or typing in their own language, or with a photo. If you know the real number of children, you can correct the estimate.
 2. **Choose.** Set the budget and the planner picks the centres that reach the most children beside water, with a reason for each one and the cost for a year. You can overrule it. You can also play a short game first, where you try to pick five centres yourself.
 3. **Get ready.** A chosen building is not a safe centre yet, so each one gets a list to work through: the room, the gate, the water, two trained carers and the families. AI looks for water that a child could reach in a photo of the yard, and each thing it finds becomes a step on the list. It also writes the invitation in the parents' language. When everything is done, the caregiver scans a code and gets the register on a phone.
 4. **Every morning.** The caregiver taps each child who arrives. At half past nine the phone lists the children who are missing, with the youngest ones who live beside water first. The caregiver calls the family. If nobody answers, someone goes to look, starting with the water, and the clock runs until the child is safe. The morning cannot be closed while a child is unaccounted for. The page works without internet, in twelve languages. Each new count goes to the office by itself within a few seconds, or as soon as there is a connection again. It is locked on the phone, so the office sees numbers, the server sees nothing it can read, and nobody else sees a name.
@@ -95,7 +95,7 @@ Someone could sort the sites by how many children beside water live near each on
 | Tam Nong, Vietnam | 271 (254 m) | 487 (196 m) | 486 (197 m) | **496 (192 m)** |
 <!-- /simple -->
 
-So most of the gain comes from knowing who lives beside water. In Kisumu the planner then adds 40 more of these places and makes the average walk 19 metres shorter. In Mayuge and Tam Nong the list does as well as the plan. In Sherpur Sadar the list and the plan both lose places to the limit for each area. Without the limit the plan reaches 391 and the list 381, and the limit can be switched off in the app (`scripts/simple-rules.ts`).
+So most of the gain comes from knowing who lives beside water. In Kisumu the planner then adds 40 more of these places and makes the average walk 19 metres shorter. In Tam Nong it adds ten. In Mayuge the list gets one place more than the plan, with an average walk that is 53 metres longer. In Sherpur Sadar the list and the plan both lose places to the limit for each area. Without the limit the plan reaches 391 and the list 381, and the limit can be switched off in the app (`scripts/simple-rules.ts`).
 
 ### Can the child numbers be trusted?
 
@@ -116,6 +116,8 @@ I ran it on 4,000 small random maps and compared each answer with every possible
 ### Does it notice a bad translation?
 
 On 23 December the AI translated an invitation into Luganda, and the translation said that the centre was closing, with the wrong hours. So the app now compares the facts and stops the message if one has changed. I gave it that translation and seven others in which I had changed one fact. It caught all 8, and it raised no alarm on three good ones (`results/translation-check.json`). This is a small test, and a person who speaks the language should still read every message.
+
+The letter to the people who pay had a similar problem. One draft said that carers make 2,889 calls every morning, and that was the total for the whole month. So a second reading now checks that every number is used for what it means, and a letter that fails is written again. I gave it that sentence and four other mistakes, such as a yearly cost written as a monthly one. It caught all 5, and it raised no alarm on the correct letter (`results/letter-check.json`). This is a small test too, so the app asks you to read the letter before you send it.
 
 ### How well the AI reads notes
 

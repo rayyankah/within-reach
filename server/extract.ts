@@ -46,7 +46,7 @@ const SCHEMA = {
 /** Reject impossible values instead of showing them. */
 export function clean(h: Hazard): Hazard {
   const d = h.distance_m, c = h.children_nearby
-  return { ...h, distance_m: typeof d === 'number' && d >= 0 && d <= 2000 ? Math.round(d * 10) / 10 : null, children_nearby: typeof c === 'number' && c >= 0 && c <= 100 ? c : null, fenced: ['yes', 'no'].includes(h.fenced) ? h.fenced : 'unknown' }
+  return { ...h, distance_m: typeof d === 'number' && d >= 0 && d <= 2000 ? (d < 3 ? Math.round(d * 10) / 10 : Math.round(d)) : null, summary_en: String(h.summary_en ?? '').replace(/\d+\.\d+(?= ?(m\b|met))/g, n => String(Math.round(+n))), children_nearby: typeof c === 'number' && c >= 0 && c <= 100 ? c : null, fenced: ['yes', 'no'].includes(h.fenced) ? h.fenced : 'unknown' }
 }
 
 export async function extract(input: Input, key: string, model = MODEL): Promise<Hazard> {

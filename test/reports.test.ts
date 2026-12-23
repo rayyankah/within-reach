@@ -21,5 +21,6 @@ describe('reports', () => {
   it('rejects impossible values from the AI', () => {
     const h: any = clean({ distance_m: -4, children_nearby: 5000, fenced: 'maybe' } as any)
     expect([h.distance_m, h.children_nearby, h.fenced]).toEqual([null, null, 'unknown'])
+    const steps: any = clean({ distance_m: 11.25, summary_en: 'There is a ditch about 11.25 metres from the home.' } as any); expect([steps.distance_m, steps.summary_en]).toEqual([11, 'There is a ditch about 11 metres from the home.'])
   })
 })

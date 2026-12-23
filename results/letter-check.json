@@ -1,0 +1,53 @@
+{
+ "measured": "2026-12-23",
+ "wrongLetters": [
+  {
+   "name": "the letter from 23 December",
+   "said": [
+    "{checks} was used as \"how many times on every morning a child did not arrive and carers asked where the child was\"."
+   ]
+  },
+  {
+   "name": "a year became a month",
+   "said": [
+    "{cost} was used as \"annual operating cost for all centres\"."
+   ]
+  },
+  {
+   "name": "all places became one centre",
+   "said": [
+    "{places} was used as \"number of childcare places in each centre\"."
+   ]
+  },
+  {
+   "name": "the ages were swapped",
+   "said": [
+    "{older} was used as \"average morning attendance rate for children aged one and two\".",
+    "{young} was used as \"average morning attendance rate for children aged three and older\"."
+   ]
+  },
+  {
+   "name": "coming became missing",
+   "said": [
+    "{attendance} was used as \"share of enrolled children who stay away on an average morning\".",
+    "{young} was used as \"share of children aged one and two who stay away on an average morning\".",
+    "{older} was used as \"share of older children who stay away on an average morning\"."
+   ]
+  }
+ ],
+ "falseAlarmsOnTheGoodLetter": [],
+ "written": [
+  {
+   "language": "English",
+   "text": "Dear Partners, our programme operates {centres} small childcare centres located beside open water to support working parents. Please note that the figures in this letter are made-up examples, because no real month has been recorded yet. We currently offer {places} childcare places for children aged one to four. We are concerned that our current attendance is only {attendance}, which is below our target. While children aged three and older attend at a rate of {older}, the attendance for children aged one and two is only {young}. We have conducted {checks} follow-up inquiries this month, taking {minutes} to ensure every child is accounted for. To improve these numbers, we will visit {visit} in {place} to understand the challenges families face. We are also launching a new outreach effort to help families bring their children aged one and two to our centres more consistently. We remain committed to providing quality care. The programme team"
+  },
+  {
+   "language": "Spanish",
+   "text": "Estimados colaboradores, nuestro programa gestiona {centres} centros de cuidado infantil para niños de uno a cuatro años que viven cerca de aguas abiertas en {place}. Las cifras presentadas en esta carta son ejemplos ficticios, ya que aún no hemos registrado un mes completo de operaciones. Actualmente, ofrecemos {places} plazas para apoyar a las familias trabajadoras de la zona. Lamentablemente, la asistencia promedio es solo del {attendance} por ciento, lo cual está por debajo de nuestras metas iniciales. Observamos que el {young} por ciento de los niños más pequeños y el {older} por ciento de los mayores asisten regularmente. Durante el último mes, realizamos {checks} seguimientos cuando un niño no llegó, tardando {minutes} en confirmar su paradero. Para mejorar, visitaremos pronto {visit} para entender mejor las necesidades locales. También trabajaremos directamente con las familias para facilitar la asistencia de los niños de uno y dos años. El costo anual de operación es de {cost}. El equipo del programa"
+  },
+  {
+   "language": "Swahili",
+   "text": "Salamu kwa wafadhili wetu. Tunafungua vituo {centres} vya kulelea watoto wadogo wenye umri wa mwaka mmoja hadi minne wanaoishi karibu na maji ili wakae salama wazazi wanapofanya kazi. Takwimu hizi katika barua hii ni mifano ya kubuni, kwa sababu hakuna mwezi halisi uliorekodiwa bado. Vituo vyetu vina nafasi {places} kwa ajili ya watoto wote.\n\nKwa sasa, mahudhurio ya wastani ni {attendance} tu, jambo ambalo halijafikia lengo letu. Mahudhurio ya watoto wenye umri wa mwaka mmoja na miwili ni {young}, huku wale wenye umri wa miaka mitatu na zaidi wakiwa {older}. Katika mwezi uliopita, tulifanya {checks} za kufuatilia watoto wasiofika, na ilichukua {minutes} kila asubuhi kuhakikisha kila mtoto yuko salama. Gharama ya kuendesha vituo hivi kwa mwaka ni {cost}.\n\nIli kuboresha hali hii, tutatembelea vituo vya {visit} vilivyopo {place} kwanza. Tutashirikiana na familia ili kuwasaidia kuleta watoto wenye umri wa mwaka mmoja na miwili mara kwa mara. Tunashukuru kwa msaada wenu. The programme team"
+  }
+ ]
+}

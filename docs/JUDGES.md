@@ -2,7 +2,7 @@
 
 Open [within-reach-inky.vercel.app](https://within-reach-inky.vercel.app). You do not need an account.
 
-1. **Find (1 minute).** Type a town that you know and press Search, or type Kisumu. The app builds the map while you watch. Homes beside water are red. If you want fixed data, choose one of the three prepared places instead.
+1. **Find (1 minute).** Press **Kisumu**, which opens at once because the app built its map earlier. Homes beside water are red. To see a map being built, go back and type a town that you know. Most towns take 10 to 40 seconds, and very large cities take longer.
 2. **Choose (1 minute).** Press "Choose where to open". Pick five doors yourself and compare them with the plan. Then move the slider and watch the centres and the yearly cost change. Tap any door to overrule the plan.
 3. **Get ready (1 minute).** Open the third step and choose a centre. Tick the list. Press "Write the invitation in any language", type a language that you speak and check the result. When every step is ticked, the code for the caregiver's phone appears.
 4. **Every morning (1 minute).** Scan the code on the screen with your own phone, or press "Take the register yourself" if you have no phone at hand. Children arrive on their own. At half past nine three of them are missing. Press "Nobody answers" for Isaac and watch the computer: a few seconds later the office sees that someone is out looking. Then mark Musa as at home and Eli as on the way.
