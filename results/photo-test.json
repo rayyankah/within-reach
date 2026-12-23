@@ -1,0 +1,30 @@
+{
+ "tested": "2026-12-23",
+ "where": "the live site, checklist step, Mayuge",
+ "photos": [
+  {
+   "photo": "Still frame of Pexels video 12005353 (khanhhoangminh): hands washing a pot at the edge of a river",
+   "answer": [
+    "River: shallow water in the foreground",
+    "Bucket or tub: pot being held in the water"
+   ],
+   "right": true,
+   "milliseconds": 6281
+  },
+  {
+   "photo": "Still frame of Pexels video 5988802 (Tima Miroshnichenko): a dry, empty yard",
+   "answer": [],
+   "right": true,
+   "milliseconds": 4882
+  },
+  {
+   "photo": "Still frame of Pexels video 31070085 (Somogro Bangladesh): a pond between houses, from above",
+   "answer": [
+    "Pond: large rectangular pond in the center"
+   ],
+   "right": true,
+   "milliseconds": 4747
+  }
+ ],
+ "note": "Three photos are far too few to say how often it is right."
+}

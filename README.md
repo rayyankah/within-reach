@@ -2,6 +2,8 @@
 
 Within Reach helps a childcare programme choose where to open its centres, get each one ready, and find out every morning which child has not arrived. It works for any town or village on earth.
 
+![One morning on the caregiver's phone](docs/images/morning.gif)
+
 **Open it: [within-reach-inky.vercel.app](https://within-reach-inky.vercel.app)** · [Judges' guide](docs/JUDGES.md) · [Privacy](PRIVACY.md)
 
 About 300,000 people drown every year, and nearly a quarter of them are children under five ([WHO, 2026](https://www.who.int/news-room/fact-sheets/detail/drowning)). In the Mekong floods of 2000 and 2001, 642 children died. Drowning was the main cause, and many of the children who drowned had been left at home while their parents were out looking for help, food or work. In 2001, 810 temporary childcare centres opened across the delta ([case study](https://preventionweb.net/files/submissions/9958_Casestudy7.pdf)).
@@ -129,7 +131,7 @@ In Sherpur Sadar I placed a single made-up report of an unfenced ditch at 300 ra
 
 ### How well it understands questions
 
-The test has 20 short questions written for it, mostly in English, with a few in other languages and a few that are off topic or try to trick it. All 20 became the right steps (`results/ask-test.json`). The photo reader has only been tried on a drawing so far, not on real photos.
+The test has 20 short questions written for it, mostly in English, with a few in other languages and a few that are off topic or try to trick it. All 20 became the right steps (`results/ask-test.json`). The photo reader has been tried on three real photos and one drawing. It marked a river and a pot of water, found nothing in a dry yard, and found a pond (`results/photo-test.json`). That is far too few to say how often it is right.
 
 ## Run it
 
@@ -162,6 +164,8 @@ The map, the planner, the checklist, the register and the report work without a 
 | Globe | Natural Earth | Public domain |
 
 Raw files are not in the repository.
+
+The photo in `docs/images/photo.jpg` is a still from a Pexels video by khanhhoangminh.
 
 ## Limits
 
