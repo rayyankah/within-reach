@@ -34,6 +34,19 @@ describe('a busy AI service', () => {
     const q = says('AI service error 503', 'AI service error 500', 'AI service error 503')
     await expect(withBackup(q.run, 0)).rejects.toThrow(/busy right now/); expect(q.used.length).toBe(3)
   })
+  it('starts the backup when the first model is silent, and uses the first good answer', async () => {
+    const used: string[] = [], run = (m: string) => { used.push(m); return m === MODEL ? new Promise<string>(() => {}) : Promise.resolve('ok') }
+    expect(await withBackup(run, 0, 10)).toEqual({ out: 'ok', model: BACKUP }); expect(used).toEqual([MODEL, BACKUP])
+  })
+  it('still uses the slow first model when the backup fails', async () => {
+    const run = (m: string) => new Promise<string>((ok, no) => (m === MODEL ? setTimeout(() => ok('late'), 40) : no(new Error('AI service error 503'))))
+    expect(await withBackup(run, 0, 10)).toEqual({ out: 'late', model: MODEL })
+  })
+  it('says that it is busy when the slow model and the backup both fail', async () => {
+    const run = (m: string) => new Promise<string>((_, no) => setTimeout(() => no(new Error(m === MODEL ? 'timeout' : 'AI service error 503')), 30))
+    await expect(withBackup(run, 0, 10)).rejects.toThrow(/busy right now/)
+  })
+  it('does not start the backup when the first model answers in time', async () => { const q = says('ok'); await withBackup(q.run, 0, 10); await new Promise(r => setTimeout(r, 25)); expect(q.used).toEqual([MODEL]) })
   it('does not retry a request that is wrong', async () => { const q = says('AI service error 400'); await expect(withBackup(q.run, 0)).rejects.toThrow('400'); expect(q.used.length).toBe(1) })
 })
 

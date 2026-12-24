@@ -38,6 +38,6 @@ export function cleanLook(l: Look): Look {
 export async function look(image: { data: string; mime: string }, key: string): Promise<Look & { model: string }> {
   if (!image?.data || !/^image\/(jpeg|png|webp)$/.test(image.mime)) throw new Error('Please choose a photo')
   if (image.data.length > 3_000_000) throw new Error('The photo is too large')
-  const { out, model } = await withBackup(m => call<Look>({ prompt: PROMPT, parts: [{ inlineData: { mimeType: image.mime, data: image.data } }], schema: SCHEMA, timeout: 18_000 }, key, m))
+  const { out, model } = await withBackup(m => call<Look>({ prompt: PROMPT, parts: [{ inlineData: { mimeType: image.mime, data: image.data } }], schema: SCHEMA, timeout: 18_000 }, key, m), 1200, 8000)
   return { ...cleanLook(out), model }
 }

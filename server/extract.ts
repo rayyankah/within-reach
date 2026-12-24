@@ -59,6 +59,6 @@ export async function extract(input: Input, key: string, model = MODEL): Promise
 }
 
 export async function read(input: Input, key: string): Promise<{ hazard: Hazard; model: string }> {
-  const { out, model } = await withBackup(m => extract(input, key, m))
+  const { out, model } = await withBackup(m => extract(input, key, m), 1200, input.audio ? 9000 : 5000)
   return { hazard: out, model }
 }
