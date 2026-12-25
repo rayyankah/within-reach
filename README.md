@@ -6,7 +6,7 @@ I built this for SLAYHACKS 2026. Within Reach helps a childcare programme choose
 
 ![One morning on the caregiver's phone](docs/images/morning.gif)
 
-**Open it: [within-reach-inky.vercel.app](https://within-reach-inky.vercel.app)** · [Judges' guide](docs/JUDGES.md) · [Privacy](PRIVACY.md)
+**Open it: [within-reach-inky.vercel.app](https://within-reach-inky.vercel.app)** · [Video, 2:58](https://youtu.be/AnPFpOIYn0c) · [Story on Devpost](https://devpost.com/software/within-reach-d6hqou) · [Judges' guide](docs/JUDGES.md) · [Privacy](PRIVACY.md)
 
 About 300,000 people drown every year, and nearly a quarter of them are children under five ([WHO, 2026](https://www.who.int/news-room/fact-sheets/detail/drowning)). In the Mekong floods of 2000 and 2001, 642 children died. Drowning was the main cause, and many of the children who drowned had been left at home while their parents were out looking for help, food or work. In 2001, 810 temporary childcare centres opened across the delta ([case study](https://preventionweb.net/files/submissions/9958_Casestudy7.pdf)).
 
